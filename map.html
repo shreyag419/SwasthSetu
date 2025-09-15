@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nearby Health Centers — SwasthaSetu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    :root{--primary:#1f3b73;--muted:#666;--card:#fff}
+    *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body,html{height:100%;margin:0;background:linear-gradient(180deg,#f0fbff,#fff7fb)}
+    header{background:#fff;padding:14px 20px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header h1{font-size:1.1rem;color:var(--primary);margin:0}
+    .container{display:grid;grid-template-columns:360px 1fr;gap:16px;max-width:1200px;margin:18px auto;padding:0 16px;height:calc(100vh - 90px)}
+    .sidebar{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 10px 24px rgba(31,59,115,0.06);overflow:auto}
+    .controls{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+    .controls input, .controls select {padding:10px;border-radius:8px;border:1px solid #ddd;font-size:0.95rem}
+    .row {display:flex; gap:8px; align-items:center}
+    .radius {display:flex;align-items:center;gap:8px}
+    .list {margin-top:12px}
+    .place {padding:12px;border-radius:10px;border:1px solid #f0f4f8;margin-bottom:10px;background:#fff}
+    .place h3{margin:0;color:var(--primary);font-size:1rem}
+    .place p{margin:6px 0;color:var(--muted);font-size:0.9rem}
+    .btn {background:var(--primary);color:#fff;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn.alt{background:#f1f5fb;color:var(--primary);border:1px solid #e6eef8}
+    .muted{color:var(--muted);font-size:0.9rem}
+    #map {height:100%;border-radius:12px;box-shadow:0 10px 24px rgba(31,59,115,0.06)}
+    @media (max-width:900px){
+      .container{grid-template-columns:1fr;height:auto}
+      #map{height:60vh;margin-top:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SwasthaSetu — Nearby Health Centers</h1>
+      <div class="muted" style="font-size:0.9rem">Find hospitals, clinics, labs & pharmacies near you</div>
+    </div>
+    <div>
+      <a href="withoutlogin.html" class="btn alt">← Back to Dashboard</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="sidebar">
+      <div class="controls">
+        <div class="row">
+          <button id="detectBtn" class="btn">Detect my location</button>
+        </div>
+        <div>
+          <label class="muted">Category:</label>
+          <select id="categorySelect">
+            <option value="hospital">Hospitals</option>
+            <option value="clinic">Clinics</option>
+            <option value="pharmacy">Pharmacies</option>
+            <option value="doctors">Doctors</option>
+            <option value="laboratory">Laboratories</option>
+            <option value="all" selected>All</option>
+          </select>
+        </div>
+        <div class="radius">
+          <label class="muted">Radius:</label>
+          <input id="radiusRange" type="range" min="500" max="10000" step="500" value="3000" />
+          <span id="radiusLabel">3 km</span>
+        </div>
+      </div>
+      <div class="list" id="placesList"></div>
+    </aside>
+
+    <main>
+      <div id="map"></div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    let map, userMarker;
+    const placesListEl = document.getElementById('placesList');
+    const detectBtn = document.getElementById('detectBtn');
+    const categorySelect = document.getElementById('categorySelect');
+    const radiusRange = document.getElementById('radiusRange');
+    const radiusLabel = document.getElementById('radiusLabel');
+
+    radiusRange.addEventListener('input', () => {
+      radiusLabel.textContent = `${(radiusRange.value/1000).toFixed(1)} km`;
+    });
+
+    function initMap() {
+      map = L.map('map').setView([20.5937, 78.9629], 5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+      }).addTo(map);
+    }
+
+    function fetchPlaces(lat, lon) {
+      const category = categorySelect.value;
+      const radius = radiusRange.value;
+
+      let filter = '';
+      if (category !== 'all') {
+        filter = `["amenity"="${category}"]`;
+      } else {
+        filter = '["amenity"~"hospital|clinic|pharmacy|doctors|laboratory"]';
+      }
+
+      const overpassUrl = `https://overpass-api.de/api/interpreter?data=[out:json];
+        (
+          node${filter}(around:${radius},${lat},${lon});
+          way${filter}(around:${radius},${lat},${lon});
+          relation${filter}(around:${radius},${lat},${lon});
+        );
+        out center;`;
+
+      fetch(overpassUrl)
+        .then(res => res.json())
+        .then(data => {
+          L.layerGroup().addTo(map); // clear old markers
+          placesListEl.innerHTML = '';
+          data.elements.forEach(el => {
+            const name = el.tags.name || 'Unnamed Health Center';
+            const latitude = el.lat || el.center?.lat;
+            const longitude = el.lon || el.center?.lon;
+
+            if (latitude && longitude) {
+              L.marker([latitude, longitude])
+                .addTo(map)
+                .bindPopup(`<b>${name}</b><br>${el.tags.amenity || ''}`);
+
+              const item = document.createElement('div');
+              item.className = 'place';
+              item.innerHTML = `<h3>${name}</h3><p>${el.tags.amenity || ''}</p>`;
+              item.addEventListener('click', () => {
+                map.setView([latitude, longitude], 16);
+              });
+              placesListEl.appendChild(item);
+            }
+          });
+        });
+    }
+
+    function detectLocation() {
+      if (navigator.geolocation) {
+        detectBtn.textContent = 'Detecting...';
+        navigator.geolocation.getCurrentPosition(pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          map.setView([lat, lon], 14);
+          if (userMarker) userMarker.remove();
+          userMarker = L.marker([lat, lon]).addTo(map).bindPopup('You are here').openPopup();
+          fetchPlaces(lat, lon);
+          detectBtn.textContent = 'Detect my location';
+        }, () => {
+          alert('Unable to get your location');
+          detectBtn.textContent = 'Detect my location';
+        });
+      } else {
+        alert('Geolocation not supported');
+      }
+    }
+
+    detectBtn.addEventListener('click', detectLocation);
+    categorySelect.addEventListener('change', () => {
+      if (userMarker) {
+        const { lat, lng } = userMarker.getLatLng();
+        fetchPlaces(lat, lng);
+      }
+    });
+    radiusRange.addEventListener('change', () => {
+      if (userMarker) {
+        const { lat, lng } = userMarker.getLatLng();
+        fetchPlaces(lat, lng);
+      }
+    });
+
+    initMap();
+  </script>
+</body>
+</html>

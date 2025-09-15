@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preventive Diagnosis Zone</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Preventive Diagnosis Zone Styles */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to right, #e0f7fa, #e3f2fd);
+  color: #333;
+}
+
+/* Back Button */
+.floating-back-btn {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: #1f3b73;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.95em;
+  font-weight: 500;
+  z-index: 1000;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+  transition: background 0.3s, transform 0.2s;
+}
+.floating-back-btn:hover {
+  background: #2a5298;
+  transform: translateY(-2px);
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 60px 20px 30px;
+}
+header h1 {
+  font-size: 2.2rem;
+  color: #1f3b73;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Card Container */
+.women-card-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 25px;
+  max-width: 1100px;
+  margin: 0 auto;
+  margin-top: 170px;
+  padding: 20px;
+}
+
+/* Card Styles */
+.women-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.women-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+}
+
+/* Card Header */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.card-header img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.card-header h2 {
+  font-size: 1.2rem;
+  color: #1f3b73;
+  margin: 0;
+}
+
+/* Card Content */
+.women-card ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.women-card li {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  color: #444;
+  line-height: 1.4;
+}
+
+/* Category Accent Borders */
+.annual { border-left: 5px solid #00796b; }
+.cancer { border-left: 5px solid #d32f2f; }
+.wellness { border-left: 5px solid #388e3c; }
+.vaccines { border-left: 5px solid #1976d2; }
+.infection { border-left: 5px solid #f57c00; }
+.lifestyle { border-left: 5px solid #6a1b9a; }
+
+  </style>
+</head>
+<body>
+<a href="women.html" class="floating-back-btn">← Back</a>
+<header>
+  <h1>Preventive Diagnosis Zone</h1>
+</header>
+
+<div class="women-card-container">
+
+  <!-- Annual Health Screenings -->
+  <div class="women-card">
+    <div class="card-header annual">
+      <img src="health.png" alt="Annual Screenings">
+      <h2>Annual Health Screenings</h2>
+    </div>
+    <ul>
+      <li>General physical examination</li>
+      <li>Blood pressure and cholesterol check</li>
+      <li>Complete blood count (CBC)</li>
+      <li>Thyroid function test</li>
+    </ul>
+  </div>
+
+  <!-- Cancer Screenings -->
+  <div class="women-card">
+    <div class="card-header cancer">
+      <img src="cancer.png" alt="Cancer Screenings">
+      <h2>Cancer Screenings</h2>
+    </div>
+    <ul>
+      <li><b>Breast Cancer:</b> Mammogram every 1-2 years after 40</li>
+      <li><b>Cervical Cancer:</b> Pap smear every 3 years (ages 21–65)</li>
+      <li><b>Colorectal Cancer:</b> Screening after age 50</li>
+    </ul>
+  </div>
+
+  <!-- Lifestyle & Wellness -->
+  <div class="women-card">
+    <div class="card-header wellness">
+      <img src="lifestyle.png" alt="Lifestyle Wellness">
+      <h2>Lifestyle & Wellness</h2>
+    </div>
+    <ul>
+      <li>Body Mass Index (BMI) monitoring</li>
+      <li>Dietary & nutritional evaluation</li>
+      <li>Mental health screening</li>
+      <li>Sleep pattern tracking</li>
+    </ul>
+  </div>
+
+  <!-- Vaccinations -->
+  <div class="women-card">
+    <div class="card-header vaccines">
+      <img src="vaccination.png" alt="Vaccinations">
+      <h2>Vaccinations</h2>
+    </div>
+    <ul>
+      <li>Flu shot annually</li>
+      <li>Tetanus booster every 10 years</li>
+      <li>HPV vaccine (if applicable)</li>
+      <li>COVID-19 boosters</li>
+    </ul>
+  </div>
+  <div class="women-card">
+    <div class="card-header infection">
+      <img src="infec.png" alt="Infection Prevention">
+      <h2>Infection Prevention</h2>
+   </div>
+      <ul>
+        <li>Hepatitis B vaccination</li>
+        <li>HPV vaccination</li>
+        <li>Safe food and water practices</li>
+        <li>Regular handwashing and hygiene</li>
+      </ul>
+    </div>
+      <div class="women-card">
+    <div class="card-header lifestyle">
+      <img src="mentalhealth.png" alt="Lifestyle & Mental Health Checks">
+      <h2>Lifestyle & Mental Health Checks</h2>
+   </div>
+        <li>Annual mental wellness screening</li>
+        <li>Stress and anxiety management tips</li>
+        <li>Sleep quality assessment</li>
+        <li>Nutrition and exercise guidance</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

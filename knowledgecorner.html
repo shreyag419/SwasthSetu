@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Corner</title>
+<style>
+    :root {
+        --primary: #1f3b73;   /* Deep Blue */
+        --accent: #ff6f61;   /* Warm Coral */
+        --bg: #fefefe;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(to right, #f9f9f9, #f1f5fa);
+        margin: 0;
+        padding: 0;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    /* Back Button */
+    .back-btn {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.95em;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        transition: background 0.3s ease, transform 0.2s;
+        z-index: 1000;
+    }
+    .back-btn:hover {
+        background: #2a5298;
+        transform: translateY(-2px);
+    }
+
+    header {
+        text-align: center;
+        padding: 70px 20px 30px;
+    }
+    header h1 {
+        font-size: 2.2rem;
+        color: var(--primary);
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+    header p {
+        font-size: 1.05rem;
+        color: #444;
+        max-width: 650px;
+        margin: auto;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .card-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        justify-content: center;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 14px;
+        padding: 25px 20px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        text-align: center;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        backdrop-filter: blur(8px);
+    }
+    .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+    }
+
+    .card h2 {
+        color: var(--primary);
+        margin-bottom: 12px;
+        font-size: 1.4rem;
+        font-weight: 600;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 14px;
+        font-weight: 500;
+        transition: background 0.3s ease, transform 0.2s;
+    }
+    .btn:hover {
+        background: #e65b50;
+        transform: translateY(-2px);
+    }
+
+    /* Quote, Fact, Quiz */
+    .quote-box, .fact-box {
+        background: #fff6f5;
+        border-left: 5px solid var(--accent);
+        padding: 15px;
+        border-radius: 8px;
+        margin: 12px 0;
+        font-style: italic;
+        font-size: 0.95rem;
+        color: #444;
+    }
+
+    .quiz-options button {
+        display: block;
+        width: 100%;
+        margin: 6px 0;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        cursor: pointer;
+        background: white;
+        font-size: 0.95rem;
+        transition: background 0.2s, color 0.2s;
+    }
+    .quiz-options button:hover {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+    }
+
+    /* Expandable Content */
+    .extra-content {
+        display: none;
+        margin-top: 12px;
+        text-align: left;
+        font-size: 0.92rem;
+        background: #fefefe;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #eee;
+        line-height: 1.5;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+
+<a href="women.html" class="back-btn">← Back</a>
+
+<header>
+    <h1>Knowledge Corner</h1>
+    <p>Learn, share, and explore women’s health resources in a simple, interactive way.</p>
+</header>
+
+<div class="container">
+    <div class="card-container">
+        
+        <!-- Expandable Myth Busters -->
+        <div class="card">
+            <h2>Myth Busters</h2>
+            <p>Breaking common health misconceptions.</p>
+            <button class="btn" onclick="toggleContent(this)">Read More</button>
+            <div class="extra-content">
+                <p>💡 <b>Myth:</b> Women should avoid exercise during menstruation.<br>
+                ✅ <b>Fact:</b> Light to moderate exercise can actually reduce cramps and boost mood.</p>
+            </div>
+        </div>
+
+        <!-- Expandable Infographics -->
+        <div class="card">
+            <h2>Infographics</h2>
+            <p>Visual guides for better understanding.</p>
+            <button class="btn" onclick="toggleContent(this)">View Infographics</button>
+            <div class="extra-content">
+                <p>📊 Example: Healthy Plate – Half vegetables & fruits, quarter protein, quarter whole grains, plus hydration.</p>
+            </div>
+        </div>
+
+        <!-- Expandable Stories -->
+        <div class="card">
+            <h2>Stories by Women</h2>
+            <p>Inspiring journeys from real women.</p>
+            <button class="btn" onclick="toggleContent(this)">Read Stories</button>
+            <div class="extra-content">
+                <p>🌸 "After my diagnosis, I started a morning walk routine. It improved my mental and physical health beyond expectations." – Priya</p>
+            </div>
+        </div>
+
+        <!-- Daily Quote -->
+        <div class="card">
+            <h2>Daily Quote</h2>
+            <div class="quote-box" id="dailyQuote">Loading...</div>
+            <button class="btn" onclick="generateQuote()">New Quote</button>
+        </div>
+
+        <!-- Health Fact -->
+        <div class="card">
+            <h2>Health Fact</h2>
+            <div class="fact-box" id="healthFact">Loading...</div>
+            <button class="btn" onclick="generateFact()">New Fact</button>
+        </div>
+
+        <!-- Quick Quiz -->
+        <div class="card">
+            <h2>Quick Quiz</h2>
+            <p id="quizQuestion">Loading...</p>
+            <div class="quiz-options" id="quizOptions"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const quotes = [
+        "Your health is your wealth.",
+        "Self-care is not selfish.",
+        "Strong women inspire others.",
+        "Wellness is a journey, not a destination."
+    ];
+
+    const facts = [
+        "Women need more iron during their menstrual cycle.",
+        "Regular exercise reduces the risk of osteoporosis.",
+        "Hydration improves skin health and mood.",
+        "Vitamin D is essential for bone strength."
+    ];
+
+    const quizData = [
+        {
+            question: "How many glasses of water should you drink daily?",
+            options: ["4", "8", "12"],
+            answer: "8"
+        },
+        {
+            question: "Which vitamin is crucial for bone health?",
+            options: ["Vitamin C", "Vitamin D", "Vitamin B12"],
+            answer: "Vitamin D"
+        }
+    ];
+
+    function generateQuote() {
+        document.getElementById("dailyQuote").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function generateFact() {
+        document.getElementById("healthFact").textContent = facts[Math.floor(Math.random() * facts.length)];
+    }
+
+    function loadQuiz() {
+        let quiz = quizData[Math.floor(Math.random() * quizData.length)];
+        document.getElementById("quizQuestion").textContent = quiz.question;
+        let optionsContainer = document.getElementById("quizOptions");
+        optionsContainer.innerHTML = '';
+        quiz.options.forEach(opt => {
+            let btn = document.createElement("button");
+            btn.textContent = opt;
+            btn.onclick = () => {
+                if (opt === quiz.answer) {
+                    alert("✅ Correct!");
+                } else {
+                    alert("❌ Try Again!");
+                }
+                loadQuiz();
+            };
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function toggleContent(button) {
+        const card = button.parentElement;
+        const extra = card.querySelector(".extra-content");
+
+        document.querySelectorAll(".extra-content").forEach(c => {
+            if (c !== extra) c.style.display = "none";
+        });
+
+        extra.style.display = extra.style.display === "block" ? "none" : "block";
+    }
+
+    generateQuote();
+    generateFact();
+    loadQuiz();
+</script>
+
+</body>
+</html>

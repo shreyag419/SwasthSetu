@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>First Aid Guide — SwasthaSetu</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --primary:#1f3b73; --accent:#00a8a8; --bg1:#eaf6ff; --bg2:#fff7fb; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:'Poppins',sans-serif; color:#233; 
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    min-height:100vh;
+  }
+  header{
+    position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid #eee;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:16px 20px;}
+  .brand{display:flex; align-items:center; gap:10px; color:var(--primary)}
+  .brand h1{font-size:1.25rem; margin:0}
+  .brand span{font-size:0.85rem; color:#666}
+  .utility{
+    display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;
+  }
+  .utility input[type="search"]{
+    flex:1 1 320px; padding:12px 14px; border:1px solid #ddd; border-radius:10px; font-size:0.95rem;
+  }
+  .btn{
+    appearance:none; border:none; border-radius:10px; padding:12px 14px; 
+    background:var(--primary); color:#fff; font-weight:600; cursor:pointer;
+  }
+  .btn.alt{background:#f1f1f5; color:#1f3b73; border:1px solid #e5e7eb}
+  .btn.warn{background:#c62828}
+  .btn:active{transform:translateY(1px)}
+  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px; margin-top:18px}
+  .card{
+    grid-column:span 12; background:var(--card); border:1px solid #eee; border-radius:16px; 
+    box-shadow:0 6px 18px rgba(0,0,0,.06); overflow:hidden;
+  }
+  .card .head{
+    display:flex; align-items:center; gap:10px; padding:14px 16px; 
+    background:linear-gradient(90deg,#ffffff,#f7fbff);
+    border-bottom:1px solid #f0f0f0;
+  }
+  .pill{font-size:.75rem; padding:6px 10px; border-radius:999px; background:#eef6ff; color:#0b5394}
+  .emergency{
+    display:flex; flex-wrap:wrap; gap:10px; padding:12px 16px;
+  }
+  .emergency a, .emergency button{
+    text-decoration:none;
+  }
+  .faq{border-top:1px solid #f1f1f1}
+  .item{border-bottom:1px solid #f1f1f1}
+  .q{
+    width:100%; text-align:left; background:#fff; border:0; padding:16px; 
+    font-weight:600; display:flex; justify-content:space-between; align-items:center; cursor:pointer;
+  }
+  .q span{display:flex; align-items:center; gap:8px}
+  .arrow{transition:transform .25s ease}
+  .item.open .arrow{transform:rotate(90deg)}
+  .a{
+    max-height:0; overflow:hidden; transition:max-height .35s ease, padding .25s ease;
+    padding:0 16px;
+  }
+  .item.open .a{padding:0 16px 16px; }
+  .steps{margin:10px 0 0 0; padding-left:18px}
+  .steps li{margin:8px 0}
+  .tagbar{display:flex; gap:8px; flex-wrap:wrap; padding:12px 16px}
+  .tag{
+    font-size:.75rem; padding:6px 10px; border-radius:999px; background:#f3f4f6; color:#374151; cursor:pointer;
+  }
+  .muted{color:#666; font-size:.9rem}
+ 
+  .back{
+    display:inline-block; width:100%; text-align:center; background:#f1f1f1;
+    color:var(--primary); padding:12px; border-radius:10px; text-decoration:none; font-weight:600; border:1px solid #e5e7eb
+  }
+ 
+  /* Responsive columns for info cards if you add more later */
+  @media (min-width:700px){
+    .col-6{grid-column:span 6}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.35-7-10A7 7 0 0 1 12 4a7 7 0 0 1 7 7c0 5.65-7 10-7 10Z" stroke="#1f3b73" stroke-width="1.5"/><circle cx="12" cy="11" r="2.5" stroke="#1f3b73" stroke-width="1.5"/></svg>
+        <div>
+          <h1>SwasthaSetu — First Aid Guide</h1>
+          <span class="muted">Quick, reliable steps for common emergencies</span>
+        </div>
+      </div>
+
+      <div class="utility">
+        <input id="search" type="search" placeholder="Search: CPR, choking, burns, bleeding, stroke FAST…" aria-label="Search first aid topics" />
+        <button id="expandAll" class="btn alt" type="button">Expand all</button>
+        <button id="collapseAll" class="btn alt" type="button">Collapse all</button>
+        <button id="printBtn" class="btn alt" type="button">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- EMERGENCY CARD -->
+      <section class="card col-6" aria-labelledby="emg-title">
+        <div class="head">
+          <h2 id="emg-title" style="margin:0">🚨 Emergency Actions</h2>
+          <span class="pill">When seconds matter</span>
+        </div>
+        <div class="emergency">
+          <a class="btn warn" href="tel:112">Call 112</a>
+          <a class="btn warn" href="tel:911">Call 911</a>
+          <button class="btn" type="button" id="shareLoc">Share Location (copy)</button>
+          <a class="btn alt" href="withoutlogin.html">← Back to Dashboard</a>
+        </div>
+        <div style="padding:0 16px 16px">
+          <p class="muted">Tip: If alone, put your phone on speaker. Provide address/landmark and condition (“not breathing,” “severe bleeding,” “choking”).</p>
+        </div>
+      </section>
+
+      <!-- QUICK TAGS -->
+      <section class="card col-6" aria-labelledby="quick-tags">
+        <div class="head">
+          <h2 id="quick-tags" style="margin:0">⭐ Quick Filters</h2>
+        </div>
+        <div class="tagbar" id="tagbar"></div>
+      </section>
+
+      <!-- FIRST AID LIST -->
+      <section class="card" aria-labelledby="guide-title">
+        <div class="head">
+          <h2 id="guide-title" style="margin:0">First Aid Topics</h2>
+          <span class="pill" id="countPill">0 results</span>
+        </div>
+        <div id="list" class="faq" role="list"></div>
+      </section>
+
+      <!-- DISCLAIMER -->
+      <section class="card">
+        <div class="head"><h2 style="margin:0">ℹ️ Disclaimer</h2></div>
+        <div style="padding:14px 16px">
+          This guide provides general first aid information for educational purposes and is not a substitute for professional medical advice, diagnosis, or treatment. In an emergency, call local emergency services immediately.
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+<script>
+/* ---------- Data: First Aid Topics ---------- */
+const TOPICS = [
+  {
+    id:"cpr-adult",
+    title:"CPR — Adult (Unresponsive & Not Breathing)",
+    tags:["cardiac","cpr","unconscious"],
+    steps:[
+      "Check safety. Tap and shout; call for help.",
+      "Call emergency (112/911). Put phone on speaker.",
+      "Open airway (head tilt–chin lift). Look, listen, feel for breathing 10 sec.",
+      "If not breathing/only gasping: Begin chest compressions.",
+      "Place heel of hand center of chest, other hand on top. Compress 5–6 cm at ~100–120/min. Allow full recoil.",
+      "After 30 compressions, give 2 rescue breaths if trained. If not trained, do hands-only CPR.",
+      "Use AED as soon as available: Turn on, attach pads, follow prompts.",
+      "Continue until help arrives or person breathes."
+    ]
+  },
+  {
+    id:"choking-adult",
+    title:"Choking — Adult/Child (Conscious)",
+    tags:["airway","choking"],
+    steps:[
+      "Ask: “Are you choking?” If they can’t speak/cough, act.",
+      "Call emergency. Stand behind; place one fist above navel.",
+      "Perform abdominal thrusts (Heimlich): Inward & upward.",
+      "Repeat until object expelled or person becomes unresponsive.",
+      "If unresponsive: start CPR, check mouth for object before breaths."
+    ]
+  },
+  {
+    id:"choking-infant",
+    title:"Choking — Infant (<1 year)",
+    tags:["airway","infant"],
+    steps:[
+      "Sit, support infant face-down on forearm; head lower than body.",
+      "5 back slaps between shoulder blades.",
+      "Turn face-up; give 5 chest thrusts (two fingers, center chest).",
+      "Alternate 5 slaps/5 thrusts until relief or infant unresponsive.",
+      "If unresponsive: CPR for infants; check mouth before breaths."
+    ]
+  },
+  {
+    id:"bleeding",
+    title:"Severe Bleeding",
+    tags:["bleeding","trauma"],
+    steps:[
+      "Call emergency. Put on gloves if available.",
+      "Apply firm, direct pressure with clean cloth/gauze.",
+      "Do not remove soaked dressings; add more on top.",
+      "If limb bleeding continues, apply tourniquet above wound if trained.",
+      "Keep person warm and still; monitor breathing."
+    ]
+  },
+   {
+    id:"fracture",
+    title:"Suspected Fracture/Sprain",
+    tags:["bone","trauma"],
+    steps:[
+      "Immobilize: Do not move the limb unnecessarily.",
+      "R.I.C.E: Rest, Ice (wrapped 20 min), Compression, Elevation.",
+      "Open fracture or deformity/tingling/loss of pulse → call emergency.",
+      "Do not try to push bone back in."
+    ]
+  },
+  {
+    id:"stroke",
+    title:"Stroke — F.A.S.T. Check",
+    tags:["neuro","stroke"],
+    steps:[
+      "F — Face drooping? Ask to smile.",
+      "A — Arm weakness? Raise both arms.",
+      "S — Speech difficulty? Slurred/strange words.",
+      "T — Time to call emergency immediately.",
+      "Note time symptoms began; keep person safe and comfortable."
+    ]
+  },
+  {
+    id:"burns",
+    title:"Burns (Thermal/Chemical)",
+    tags:["burns","skin"],
+    steps:[
+      "Remove from source. Cool burn under cool running water 20 minutes.",
+      "Remove tight items before swelling.",
+      "Cover loosely with sterile non-adhesive dressing.",
+      "Do not pop blisters or apply oils/ice/creams to severe burns.",
+      "Chemical: Brush dry powder off, flush with water 20 minutes.",
+      "Electrical: Ensure power off before touching; seek medical care."
+    ]
+  },
+  {
+    id:"poisoning",
+    title:"Poisoning (Swallowed/Inhaled)",
+    tags:["poison","toxic"],
+    steps:[
+      "Call emergency immediately and poison control if available.",
+      "Do not induce vomiting unless instructed by medical professionals.",
+      "If inhaled: Move to fresh air, loosen tight clothing.",
+      "If swallowed: Keep airway clear, do not give food/drink unless advised.",
+      "Provide details: substance, time, amount."
+    ]
+  },
+  {
+    id:"allergic-reaction",
+    title:"Severe Allergic Reaction (Anaphylaxis)",
+    tags:["allergy","shock"],
+    steps:[
+      "Call emergency immediately.",
+      "If available, help administer epinephrine auto-injector.",
+      "Have person lie down with legs elevated unless breathing difficulty.",
+      "Loosen clothing, keep warm.",
+      "If no breathing or collapse → CPR."
+    ]
+  },
+  {
+    id:"hypothermia",
+    title:"Hypothermia (Cold Exposure)",
+    tags:["cold","temperature"],
+    steps:[
+      "Move to warm, dry place.",
+      "Remove wet clothing, cover with blankets.",
+      "Warm core before limbs.",
+      "Give warm drinks if conscious (no alcohol).",
+      "Call emergency for severe cases."
+    ]
+  },
+  {
+    id:"heatstroke",
+    title:"Heatstroke (Hot Exposure)",
+    tags:["heat","temperature"],
+    steps:[
+      "Move to cool place, remove excess clothing.",
+      "Cool rapidly with wet cloths, fan, or cool bath.",
+      "Call emergency immediately.",
+      "Do not give fluids if unconscious."
+    ]
+  },
+  {
+    id:"nosebleed",
+    title:"Nosebleed",
+    tags:["bleeding","nose"],
+    steps:[
+      "Sit upright, lean forward slightly.",
+      "Pinch soft part of nose for 10–15 minutes.",
+      "Apply cold compress to nose bridge.",
+      "If bleeding >20 mins or heavy → seek medical help."
+    ]
+  },
+  {
+    id:"eye-injury",
+    title:"Eye Injury",
+    tags:["eye","trauma"],
+    steps:[
+      "Do not rub eye.",
+      "Flush with clean water if chemical/dirt.",
+      "Cover loosely with eye shield/clean cloth.",
+      "Seek medical attention immediately."
+    ]
+  },
+  {
+    id:"snake-bite",
+    title:"Snake Bite",
+    tags:["bite","poison"],
+    steps:[
+      "Call emergency immediately.",
+      "Keep bitten limb immobilized and below heart level.",
+      "Do not suck out venom or cut wound.",
+      "Remove tight clothing/jewelry near bite.",
+      "Transport to hospital quickly."
+    ]
+  },
+  {
+    id:"drowning",
+    title:"Drowning/Water Rescue",
+    tags:["water","breathing"],
+    steps:[
+      "Ensure your own safety first.",
+      "Call emergency immediately.",
+      "Remove person from water if safe.",
+      "Check breathing/pulse → CPR if needed.",
+      "Keep warm after resuscitation."
+    ]
+  },
+  {
+    id:"heart-attack",
+    title:"Heart Attack (Chest Pain)",
+    tags:["cardiac","pain"],
+    steps:[
+      "Call emergency immediately.",
+      "Rest in comfortable position; loosen tight clothing.",
+      "If not allergic and conscious: give 1 adult aspirin (300–325 mg) to chew, if advised/appropriate.",
+      "Monitor breathing; be ready for CPR/AED."
+    ]
+  },
+  {
+    id:"seizure",
+    title:"Seizure",
+    tags:["neuro","seizure"],
+    steps:[
+      "Protect from injury: clear nearby objects, cushion head.",
+      "Do not restrain or put anything in mouth.",
+      "Time the seizure. If >5 minutes, repeated, injured, pregnant, or first seizure → call emergency.",
+      "After seizure, place in recovery position and monitor breathing."
+    ]
+  },
+  {
+    id:"fainting",
+    title:"Fainting (Syncope)",
+    tags:["consciousness"],
+    steps:[
+      "Lay person flat; elevate legs 20–30 cm unless injury suspected.",
+      "Loosen tight clothing; ensure fresh air.",
+      "If not regaining consciousness in 1–2 mins or head injury → call emergency.",
+      "If unconscious but breathing, recovery position."
+    ]
+  }
+];
+
+/* ---------- Speech Synthesis Handling ---------- */
+let currentUtterance = null;
+
+function stopSpeech() {
+  window.speechSynthesis.cancel();
+  currentUtterance = null;
+}
+
+function speakTopic(topic) {
+  stopSpeech(); // stop if already speaking
+  const utter = new SpeechSynthesisUtterance(`${topic.title}. ${topic.steps.join('. ')}`);
+  utter.rate = 1; 
+  utter.pitch = 1;
+  currentUtterance = utter;
+  window.speechSynthesis.speak(utter);
+}
+
+/* ---------- Render ---------- */
+const listEl = document.getElementById('list');
+const countPill = document.getElementById('countPill');
+const tagbar = document.getElementById('tagbar');
+const searchEl = document.getElementById('search');
+
+const UNIQUE_TAGS = Array.from(new Set(TOPICS.flatMap(t => t.tags))).sort();
+let activeTag = null;
+
+/* ---------- Render List Function Updated ---------- */
+function makeItem(topic){
+  const item = document.createElement('div');
+  item.className = 'item';
+  item.setAttribute('role','listitem');
+
+  const btn = document.createElement('button');
+  btn.className = 'q';
+  btn.setAttribute('aria-expanded','false');
+  btn.innerHTML = `
+    <span>🩺 ${topic.title}</span>
+    <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <path d="M8 5l8 7-8 7" stroke="#1f3b73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  `;
+
+  const ans = document.createElement('div');
+  ans.className = 'a';
+  ans.innerHTML = `
+    <div style="padding-top:10px">
+      <ol class="steps">
+        ${topic.steps.map(s=>`<li>${s}</li>`).join('')}
+      </ol>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px">
+        <button class="btn alt tts" type="button" aria-label="Play steps as audio">🔊 Read aloud</button>
+        <button class="btn alt copy" type="button">📋 Copy steps</button>
+      </div>
+    </div>
+  `;
+
+  btn.addEventListener('click', ()=>{
+    stopSpeech(); // stop speech if another topic is opened
+    const open = item.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true':'false');
+    if(open){
+      ans.style.maxHeight = ans.scrollHeight + 'px';
+      setTimeout(()=>{ ans.style.maxHeight = ans.scrollHeight + 'px'; }, 10);
+    }else{
+      ans.style.maxHeight = '0';
+    }
+  });
+
+  ans.querySelector('.tts').addEventListener('click', ()=>{
+    if(window.speechSynthesis.speaking && currentUtterance){
+      stopSpeech();
+    } else {
+      speakTopic(topic);
+    }
+  });
+
+  ans.querySelector('.copy').addEventListener('click', async ()=>{
+    const text = `${topic.title}\n\n${topic.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}`;
+    await navigator.clipboard.writeText(text);
+    alert('Steps copied to clipboard ✅');
+  });
+
+  item.appendChild(btn);
+  item.appendChild(ans);
+  return item;
+}
+
+function renderList(filterText=''){
+  listEl.innerHTML = '';
+  const q = filterText.trim().toLowerCase();
+  const results = TOPICS.filter(t=>{
+    const inText = !q || t.title.toLowerCase().includes(q) || t.steps.some(s=>s.toLowerCase().includes(q));
+    const inTag = !activeTag || t.tags.includes(activeTag);
+    return inText && inTag;
+  });
+  results.forEach(t=>listEl.appendChild(makeItem(t)));
+  countPill.textContent = `${results.length} result${results.length!==1?'s':''}`;
+}
+
+function renderTags(){
+  tagbar.innerHTML = '';
+  const all = document.createElement('button');
+  all.className = 'tag';
+  all.textContent = 'All';
+  all.addEventListener('click', ()=>{ activeTag=null; renderList(searchEl.value); });
+  tagbar.appendChild(all);
+
+  UNIQUE_TAGS.forEach(tag=>{
+    const el = document.createElement('button');
+    el.className = 'tag';
+    el.textContent = tag;
+    el.addEventListener('click', ()=>{ activeTag = tag; renderList(searchEl.value); });
+    tagbar.appendChild(el);
+  });
+}
+
+/* ---------- Controls ---------- */
+document.getElementById('expandAll').addEventListener('click', ()=>{
+  document.querySelectorAll('.item').forEach(item=>{
+    if(!item.classList.contains('open')){
+      item.querySelector('.q').click();
+    }
+  });
+  // ensure heights are correct after expansion
+  document.querySelectorAll('.item.open .a').forEach(a=>{ a.style.maxHeight = a.scrollHeight + 'px'; });
+});
+
+document.getElementById('collapseAll').addEventListener('click', ()=>{
+  document.querySelectorAll('.item.open .q').forEach(btn=>btn.click());
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+
+document.getElementById('shareLoc').addEventListener('click', async ()=>{
+  try{
+    const pos = await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:8000}));
+    const {latitude, longitude} = pos.coords;
+    const link = `https://maps.google.com/?q=${latitude},${longitude}`;
+    await navigator.clipboard.writeText(`My location: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} — ${link}`);
+    alert('Location copied to clipboard ✅\nShare it with emergency responders.');
+  }catch(e){
+    alert('Could not access location. Please enable GPS or copy your address manually.');
+  }
+});
+
+searchEl.addEventListener('input', (e)=>renderList(e.target.value));
+
+/* ---------- Init ---------- */
+renderTags();
+renderList();
+</script>
+</body>
+</html>

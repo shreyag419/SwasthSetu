@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Women - Personal Health Summary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body.health-summary-body {
+      background: linear-gradient(180deg, #fff7fb, #f0fbff);
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .floating-back-btn {
+      position: fixed; top: 18px; left: 18px;
+      background: #fff; padding: 10px 16px;
+      border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      text-decoration: none; font-weight: 600;
+      font-size: 0.9rem; color: #1f3b73;
+      transition: 0.3s; z-index: 1000;
+    }
+    .floating-back-btn:hover { background:#1f3b73; color:#fff; }
+
+    .health-summary-header {
+      text-align: center; padding: 90px 20px 30px;
+    }
+    .health-summary-header h1 { color: #1f3b73; font-size: 2rem; margin-bottom: 8px; }
+    .health-summary-header p { color: #555; font-size: 1rem; }
+
+    .summary-container {
+      max-width: 1200px; margin: 0 auto 50px; padding: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .summary-card {
+      background: #fff; padding: 22px; border-radius: 16px;
+      box-shadow: 0 10px 24px rgba(31,59,115,0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .summary-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(31,59,115,0.1); }
+    .summary-card h2 { font-size: 1.2rem; color: #1f3b73; margin-bottom: 10px; }
+
+    /* Mood Tracker */
+    .mood-options { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .mood-options button {
+      flex: 1; background: #f7f9fc; border: 2px solid transparent;
+      border-radius: 10px; font-size: 1.5rem; padding: 10px; cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .mood-options button:hover { border-color: #1f3b73; background: #eef3ff; }
+    #moodMessage { margin-top: 10px; font-size: 0.95rem; font-style: italic; color: #444; }
+
+    /* Water Intake */
+    #addWaterBtn {
+      background: #1f3b73; color: #fff; padding: 8px 16px; border: none;
+      border-radius: 8px; margin-top: 8px; font-weight: 600; cursor: pointer;
+      transition: 0.3s;
+    }
+    #addWaterBtn:hover { background: #2a5298; }
+    #waterCount { font-size: 1rem; margin: 6px 0; color: #444; }
+    #waterMessage { margin-top: 6px; font-size: 0.9rem; color: #1f3b73; }
+
+    .water-progress {
+      width: 100px; height: 100px; border-radius: 50%;
+      border: 6px solid #eef3ff; position: relative;
+      margin: 10px auto; display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: #1f3b73;
+      background: conic-gradient(#1f3b73 0deg, #eef3ff 0deg);
+      transition: background 0.3s linear;
+    }
+
+    /* Sleep Tracker */
+    #sleepInput { padding: 8px; border-radius: 8px; border: 1px solid #ddd; width: 100%; margin: 8px 0; }
+    #saveSleepBtn {
+      background: #ff6f61; color: #fff; padding: 8px 14px; border: none;
+      border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s;
+    }
+    #saveSleepBtn:hover { background: #e65b4f; }
+    #sleepResult { margin-top: 8px; font-size: 0.95rem; font-weight: 500; color: #444; }
+
+    .sleep-bar {
+      height: 18px; border-radius: 8px; background: #eef3ff;
+      margin-top: 8px; overflow: hidden;
+    }
+    .sleep-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #ff6f61, #ff9e80);
+      transition: width 0.5s ease-in-out;
+    }
+
+    /* Daily Affirmation */
+    #newAffirmationBtn {
+      margin-top: 10px; background: #1f3b73; color: #fff;
+      padding: 8px 14px; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; transition: 0.3s;
+    }
+    #newAffirmationBtn:hover { background: #2a5298; }
+    #affirmationText { font-style: italic; color: #555; margin-top: 8px; }
+
+    /* Alerts */
+    .alert-card { border-left: 6px solid #ff6f61; }
+    .alert-card ul { margin-top: 8px; padding-left: 20px; color: #444; }
+    .alert-card li { margin-bottom: 6px; }
+
+    @media (max-width: 768px) {
+      .health-summary-header { padding: 70px 20px 20px; }
+      .health-summary-header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body class="health-summary-body">
+
+  <a href="women.html" class="floating-back-btn">← Back</a>
+
+  <header class="health-summary-header">
+    <h1>Personal Health Summary</h1>
+    <p>Track your mood, water intake, and important health alerts for today.</p>
+  </header>
+
+  <section class="summary-container">
+
+    <!-- Mood Tracker -->
+    <div class="summary-card">
+      <h2>😊 Mood Tracker</h2>
+      <p>How are you feeling today?</p>
+      <div class="mood-options">
+        <button>😄</button><button>🙂</button><button>😐</button><button>😔</button><button>😢</button>
+      </div>
+      <p id="moodMessage"></p>
+    </div>
+
+    <!-- Water Intake -->
+    <div class="summary-card">
+      <h2>Water Intake</h2>
+      <div class="water-progress" id="waterProgress">0%</div>
+      <p id="waterCount">0 / 8 Glasses</p>
+      <button id="addWaterBtn">+1 Glass</button>
+      <p id="waterMessage"></p>
+    </div>
+
+    <!-- Sleep Tracker -->
+    <div class="summary-card">
+      <h2>Sleep Tracker</h2>
+      <p>Hours Slept Last Night:</p>
+      <input type="number" id="sleepInput" placeholder="Enter hours" min="0" max="24">
+      <button id="saveSleepBtn">Save</button>
+      <div class="sleep-bar"><div class="sleep-fill" id="sleepFill"></div></div>
+      <p id="sleepResult"></p>
+    </div>
+
+    <!-- Daily Affirmation -->
+    <div class="summary-card">
+      <h2>Daily Affirmation</h2>
+      <p id="affirmationText">Click below for your affirmation.</p>
+      <button id="newAffirmationBtn">Get Affirmation</button>
+    </div>
+
+    <!-- Health Alerts -->
+    <div class="summary-card alert-card">
+      <h2>Health Alerts</h2>
+      <ul>
+        <li>Upcoming Period: 3 days</li>
+        <li>Vitamin D levels low – consider sunlight exposure</li>
+        <li>Stay hydrated – heat index high today</li>
+      </ul>
+    </div>
+
+  </section>
+
+<script>
+// ===== Mood Tracker =====
+document.querySelectorAll(".mood-options button").forEach(button => {
+  button.addEventListener("click", () => {
+    let mood = button.textContent;
+    let message = {
+      "😄":"Glad you're feeling amazing today! ",
+      "🙂":"Nice! Keep that positive vibe going ",
+      "😐":"It’s okay to have a neutral day. ",
+      "😔":"Sending you a warm hug ",
+      "😢":"It’s okay to cry. You’re not alone "
+    }[mood];
+    document.getElementById("moodMessage").textContent = message;
+  });
+});
+
+// ===== Water Intake with Progress =====
+let waterCount = 0;
+document.getElementById("addWaterBtn").addEventListener("click", () => {
+  if (waterCount < 8) waterCount++;
+  document.getElementById("waterCount").textContent = `${waterCount} / 8 Glasses`;
+  const percent = (waterCount / 8) * 100;
+  document.getElementById("waterProgress").style.background = 
+    `conic-gradient(#1f3b73 ${percent * 3.6}deg, #eef3ff ${percent * 3.6}deg)`;
+  document.getElementById("waterProgress").textContent = `${Math.round(percent)}%`;
+  document.getElementById("waterMessage").textContent = waterCount < 8 
+    ? "Keep going! You're staying hydrated " 
+    : "You've reached your daily goal! ";
+});
+
+// ===== Sleep Tracker with Bar =====
+document.getElementById("saveSleepBtn").addEventListener("click", () => {
+  const hours = document.getElementById("sleepInput").value;
+  const result = document.getElementById("sleepResult");
+  const fill = document.getElementById("sleepFill");
+  if (hours === "") { result.textContent = "Please enter your sleep hours 💤"; return; }
+  const percent = Math.min((hours/8)*100,100);
+  fill.style.width = percent + "%";
+  result.textContent = hours >= 7 ? "Great! You had enough rest " : "Try to get more sleep tonight ";
+});
+
+// ===== Daily Affirmations =====
+const affirmations = [
+  "You are stronger than you think ",
+  "Today is your day to shine ",
+  "You deserve peace and happiness ",
+  "Small steps lead to big changes ",
+  "Your journey is just as important as your destination "
+];
+document.getElementById("newAffirmationBtn").addEventListener("click", () => {
+  document.getElementById("affirmationText").textContent =
+    affirmations[Math.floor(Math.random() * affirmations.length)];
+});
+</script>
+
+</body>
+</html>

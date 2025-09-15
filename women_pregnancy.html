@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pregnancy Wellness Zone</title>
+  <style>
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to right, #e0f7fa, #e3f2fd);
+  color: #333;
+}
+
+/* Back button */
+.floating-back-btn {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: #1f3b73;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.95em;
+  font-weight: 500;
+  z-index: 1000;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+  transition: background 0.3s, transform 0.2s;
+}
+.floating-back-btn:hover {
+  background: #2a5298;
+  transform: translateY(-2px);
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 60px 20px 30px;
+}
+header h1 {
+  font-size: 2.2rem;
+  color: #1f3b73;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Container */
+.pregnancy-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Cards */
+.pregnancy-card {
+  background: #fff;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.pregnancy-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+}
+
+/* Header (collapsible) */
+.pregnancy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1f3b73;
+  background: #f7faff;
+}
+.pregnancy-header .arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+.pregnancy-card.active .pregnancy-header .arrow {
+  transform: rotate(90deg);
+}
+
+/* Content with smooth slide */
+.pregnancy-content {
+  max-height: 0;
+  overflow: hidden;
+  padding: 0 22px;
+  background: #fff;
+  transition: max-height 0.5s ease, padding 0.3s ease;
+}
+.pregnancy-card.active .pregnancy-content {
+  max-height: 600px; /* enough to fit content */
+  padding: 18px 22px;
+}
+
+.pregnancy-content h3 {
+  margin-top: 15px;
+  color: #2a5298;
+  font-size: 1.1rem;
+}
+.pregnancy-content ul {
+  margin: 10px 0 15px 20px;
+  padding: 0;
+}
+.pregnancy-content li {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+  </style>
+</head>
+<body>
+<a href="women.html" class="floating-back-btn">← Back</a>
+<header>
+  <h1>Pregnancy Wellness Zone</h1>
+</header>
+
+<div class="pregnancy-container">
+
+
+<!-- Trimester Guide --> 
+ <div class="pregnancy-card"> 
+  <div class="pregnancy-header"> 
+    <span>Trimester-wise Guide</span> 
+    <span class="arrow">▶</span> </div> 
+    <div class="pregnancy-content"> 
+      <h3>First Trimester (0–13 weeks)</h3> 
+      <ul> 
+        <li>Eat folate-rich foods</li> 
+        <li>Avoid alcohol & smoking</li> 
+        <li>Get an early prenatal check-up</li> 
+      </ul> 
+      <h3>Second Trimester (14–27 weeks)</h3> 
+      <ul> <li>Include calcium & iron in your diet</li> 
+        <li>Light exercise & walking</li> 
+        <li>Routine ultrasounds for fetal growth</li> 
+      </ul> <h3>Third Trimester (28–40 weeks)</h3> 
+      <ul> <li>Focus on rest & mental well-being</li> 
+        <li>Prepare hospital bag</li> 
+        <li>Discuss delivery plan with doctor</li> 
+      </ul> </div> </div> <!-- Checkup Schedule --> 
+      <div class="pregnancy-card"> <div class="pregnancy-header"> 
+        <span>Checkup Schedule</span> <span class="arrow">▶</span> </div> <div class="pregnancy-content"> <p><b>Monthly Checkups:</b> Until 28 weeks</p> <p><b>Every 2 weeks:</b> 28–36 weeks</p> <p><b>Weekly:</b> After 36 weeks until delivery</p> <p>Includes:</p> <ul> <li>Blood pressure monitoring</li> <li>Glucose tolerance test</li> <li>Complete blood count (CBC)</li> <li>Ultrasound scans</li> <li>Fetal heart rate monitoring</li> </ul> </div> </div> <!-- Pregnancy Support Tools --> <div class="pregnancy-card"> <div class="pregnancy-header"> <span>Pregnancy Support Tools</span> <span class="arrow">▶</span> </div> <div class="pregnancy-content"> <ul> <li><b>Mood Tracker:</b> Record daily feelings & anxiety levels</li> <li><b>Nutrition Planner:</b> Trimester-based meal plan</li> <li><b>Community Chat:</b> Share experiences & tips</li> <li><b>Emergency Contact:</b> One-tap doctor call</li> </ul> </div> </div> <div class="pregnancy-card"> <div class="pregnancy-header"> <span>Labor & Delivery Preparation</span> <span class="arrow">▶</span> </div> <div class="pregnancy-content"> <ul> <li>Pack hospital essentials: clothes, toiletries, baby items</li> <li>Practice breathing techniques for labor</li> <li>Understand pain relief options (epidural, natural methods)</li> <li>Discuss birth plan with your doctor</li> <li>Arrange transportation to the hospital</li> </ul> </div> </div> <div class="pregnancy-card"> <div class="pregnancy-header"> <span>Nutrition & Fitness</span> <span class="arrow">▶</span> </div> <div class="pregnancy-content"> <ul> <li>Follow a balanced diet with fruits, vegetables, proteins</li> <li>Include iron, calcium, and folic acid supplements</li> <li>Do pregnancy-safe workouts</li> <li>Maintain healthy weight gain goals</li> <li>Limit processed foods and excess sugar</li> </ul> </div> </div> </div>
+  <!-- Add your other cards here in same structure -->
+</div>
+
+<script>
+// Accordion logic
+document.querySelectorAll(".pregnancy-header").forEach(header => {
+  header.addEventListener("click", () => {
+    const card = header.parentElement;
+
+    // Close others
+    document.querySelectorAll(".pregnancy-card").forEach(c => {
+      if (c !== card) c.classList.remove("active");
+    });
+
+    // Toggle clicked one
+    card.classList.toggle("active");
+  });
+});
+</script>
+</body>
+</html>

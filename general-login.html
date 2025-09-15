@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>General User Login — SwasthaSetu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #cce7ff, #d0f0e0);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .login-box {
+      background: #fff;
+      padding: 35px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      width: 380px;
+      text-align: center;
+    }
+    .login-box h2 {
+      margin-bottom: 20px;
+      color: #004d40;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: #00695c;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #004d40;
+    }
+    p {
+      margin-top: 15px;
+      font-size: 0.9rem;
+    }
+    a {
+      color: #00695c;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .extra-fields {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .back-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: center;
+      background: #f1f1f1;
+      color: #004d40;
+      font-weight: 600;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .back-btn:hover {
+      background: #004d40;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <h2 id="formTitle">General User Login</h2>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <!-- Sign Up extra fields -->
+    <div class="extra-fields" id="signupFields">
+      <input type="text" id="name" placeholder="Full Name">
+      <input type="number" id="age" placeholder="Age">
+      <select id="gender">
+        <option value="">Select Gender</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+      <input type="text" id="conditions" placeholder="Medical Conditions (optional)">
+    </div>
+
+    <button id="submitBtn">Login</button>
+    <p id="toggleText">Don't have an account? <a id="toggleLink">Sign up</a></p>
+
+    <!-- Back to Dashboard -->
+    <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { 
+    getAuth, 
+    signInWithEmailAndPassword, 
+    createUserWithEmailAndPassword, 
+    updateProfile, 
+    signOut 
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { 
+    getFirestore, 
+    doc, 
+    setDoc, 
+    getDoc 
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyDGcl5idumJlojpm74cYdmIg-NP7bemK_w",
+    authDomain: "swasthsetu-380d4.firebaseapp.com",
+    projectId: "swasthsetu-380d4",
+    storageBucket: "swasthsetu-380d4.appspot.com",
+    messagingSenderId: "345887444239",
+    appId: "1:345887444239:web:2cf48ec2600d387a80027a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let isSignup = false;
+
+  const toggleLink = document.getElementById("toggleLink");
+  const formTitle = document.getElementById("formTitle");
+  const submitBtn = document.getElementById("submitBtn");
+  const signupFields = document.getElementById("signupFields");
+  const toggleText = document.getElementById("toggleText");
+
+  // Toggle Login / Signup
+  toggleLink.addEventListener("click", () => {
+    isSignup = !isSignup;
+    if (isSignup) {
+      formTitle.textContent = "General User Sign Up";
+      submitBtn.textContent = "Sign Up";
+      signupFields.style.display = "block";
+      toggleText.innerHTML = `Already have an account? <a id="toggleLink">Login</a>`;
+    } else {
+      formTitle.textContent = "General User Login";
+      submitBtn.textContent = "Login";
+      signupFields.style.display = "none";
+      toggleText.innerHTML = `Don't have an account? <a id="toggleLink">Sign up</a>`;
+    }
+    document.getElementById("toggleLink").addEventListener("click", () => toggleLink.click());
+  });
+
+  // Handle Login/Signup
+  submitBtn.addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (isSignup) {
+      // SIGNUP
+      const name = document.getElementById("name").value.trim();
+      const age = document.getElementById("age").value.trim();
+      const gender = document.getElementById("gender").value.trim();
+      const conditions = document.getElementById("conditions").value.trim();
+
+      if (!name || !age || !gender) {
+        alert("Please fill all required fields");
+        return;
+      }
+
+      try {
+        const userCred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(userCred.user, { displayName: name });
+        await setDoc(doc(db, "profiles", userCred.user.uid), {
+          name,
+          age,
+          gender,
+          conditions,
+          role: "general" // ✅ Store role
+        });
+
+        window.location.href = "general-dashboard.html";
+      } catch (error) {
+        alert(error.message);
+      }
+    } 
+    else {
+      // LOGIN
+      try {
+        const userCred = await signInWithEmailAndPassword(auth, email, password);
+        const profileSnap = await getDoc(doc(db, "profiles", userCred.user.uid));
+
+        if (!profileSnap.exists()) {
+          alert("Profile not found. Please sign up first.");
+          await signOut(auth);
+          return;
+        }
+
+        const role = profileSnap.data().role;
+        if (role !== "general") {
+          alert("Access denied. Please use the correct login page for your role.");
+          await signOut(auth);
+          return;
+        }
+
+        window.location.href = "general.html";
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+  });
+</script>
+
+</body>
+</html>

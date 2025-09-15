@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doctor Connect</title>
+ 
+  <style>
+    /* Page layout */
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(to right, #e0f7fa, #fce4ec); }
+
+    .doc-wrap { max-width: 1000px; margin: 80px auto 60px; padding: 0 20px; }
+    .doc-header { text-align: center; margin-bottom: 24px; }
+    .doc-header h1 { color: #1f3b73; font-size: 2rem; }
+    .doc-header p { color: #555; }
+
+    /* Back Button */
+ .floating-back-btn {
+  position: fixed !important;
+  top: 15px;
+  left: 15px;
+  z-index: 10000;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #1f3b73;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.floating-back-btn:hover {
+  background: #1f3b73;
+  color: #fff;
+}
+
+
+    /* Cards grid */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .doc-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      padding: 22px;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .doc-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0,0,0,0.12); }
+
+    .doc-card h2 { color: #1f3b73; font-size: 1.2rem; margin-bottom: 8px; }
+    .doc-card p { color: #555; margin-bottom: 16px; }
+
+    /* Form elements */
+    .doc-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom: 12px; }
+    .doc-select, .doc-input {
+      flex:1 1 240px;
+      padding: 12px 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: .95rem;
+    }
+
+    /* Buttons */
+    .btn-primary, .btn-outline {
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+    }
+    .btn-primary { background:#1f3b73; color:#fff; }
+    .btn-primary:hover { background:#16315e; }
+    .btn-outline { background:#f5f7fb; color:#1f3b73; border:1px solid #dbe3f7; }
+    .btn-outline:hover { background:#e9efff; }
+
+    .hint { font-size: .88rem; color:#666; margin-top: 8px; }
+    .tiny { font-size: .85rem; color:#666; }
+
+    /* First Aid toggles */
+    .first-aid-item {
+      margin-bottom: 8px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .first-aid-question {
+      width: 100%;
+      padding: 10px 12px;
+      text-align: left;
+      background: #f9f9f9;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      color: #1f3b73;
+    }
+    .first-aid-answer {
+      display: none;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #555;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back Button -->
+  <a href="women.html" class="floating-back-btn">← Back</a>
+
+  <div class="doc-wrap">
+    <div class="doc-header">
+      <h1>Doctor Connect</h1>
+      <p>Find nearby specialists or consult online instantly.</p>
+    </div>
+
+    <div class="doc-grid">
+
+      <!-- Nearby Specialists -->
+      <div class="doc-card">
+        <h2>Nearby Specialists</h2>
+        <p>Search for doctors around you using your location or a typed area.</p>
+
+        <div class="doc-row">
+          <select id="specialty" class="doc-select">
+            <option value="Gynecologist">Gynecologist</option>
+            <option value="Obstetrician">Obstetrician</option>
+            <option value="General Physician">General Physician</option>
+            <option value="Endocrinologist">Endocrinologist</option>
+            <option value="Dermatologist">Dermatologist</option>
+            <option value="Psychologist">Psychologist</option>
+            <option value="Nutritionist">Nutritionist</option>
+          </select>
+          <input id="locationInput" class="doc-input" type="text" placeholder="Enter area or city (optional)">
+        </div>
+
+        <label class="tiny">
+          <input type="checkbox" id="useMyLocation" checked> Use my current location
+        </label>
+
+        <div class="doc-actions">
+          <button id="findNearbyBtn" class="btn-primary">Find Nearby</button>
+          <button id="openMapsBtn" class="btn-outline">Open in Google Maps</button>
+        </div>
+
+        <div id="locHint" class="hint">Tip: Allow location access for best results.</div>
+      </div>
+
+      <!-- Consult Online -->
+      <div class="doc-card">
+        <h2>Consult Online</h2>
+        <p>Start a quick online consultation (placeholder).</p>
+        <div class="doc-actions">
+          <button id="consultNowBtn" class="btn-primary">Consult Now</button>
+          <button id="callHelplineBtn" class="btn-outline">Call Women Helpline</button>
+        </div>
+        <p class="tiny">Emergency? Call your local number immediately.</p>
+      </div>
+
+      <!-- Quick First Aid -->
+      <div class="doc-card">
+        <h2>Quick First Aid</h2>
+        <p>Click on a topic to view recommendations.</p>
+
+        <div class="first-aid-item">
+          <button class="first-aid-question">Fainting / Dizziness</button>
+          <div class="first-aid-answer">Lay the person flat, raise legs slightly, loosen tight clothing, and ensure fresh air. Seek medical help if it persists.</div>
+        </div>
+
+        <div class="first-aid-item">
+          <button class="first-aid-question">Severe Abdominal Cramps</button>
+          <div class="first-aid-answer">Rest, apply a warm compress to the lower abdomen, hydrate, and seek medical advice if pain is intense or prolonged.</div>
+        </div>
+
+        <div class="first-aid-item">
+          <button class="first-aid-question">Bleeding / Spotting (Pregnancy)</button>
+          <div class="first-aid-answer">Stay calm, rest, and seek immediate medical help. Avoid strenuous activity until evaluated by a doctor.</div>
+        </div>
+
+        <div class="first-aid-item">
+          <button class="first-aid-question">High Fever</button>
+          <div class="first-aid-answer">Keep hydrated, rest, and take prescribed fever reducers. Seek urgent care if temperature is very high or with other severe symptoms.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Google Maps search builder
+    function buildMapsUrl({ query, lat, lng, place }) {
+      if (lat && lng) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}&center=${lat},${lng}`;
+      }
+      if (place) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query + " in " + place)}`;
+      }
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query + " near me")}`;
+    }
+    function openUrl(url) { window.open(url, "_blank"); }
+
+    // Elements
+    const findBtn = document.getElementById("findNearbyBtn");
+    const openMapsBtn = document.getElementById("openMapsBtn");
+    const consultBtn = document.getElementById("consultNowBtn");
+    const helplineBtn = document.getElementById("callHelplineBtn");
+    const specialtyEl = document.getElementById("specialty");
+    const useMyLocationEl = document.getElementById("useMyLocation");
+    const locationInputEl = document.getElementById("locationInput");
+    const locHint = document.getElementById("locHint");
+
+    findBtn.addEventListener("click", () => {
+      const query = specialtyEl.value;
+      const typedPlace = locationInputEl.value.trim();
+      if (useMyLocationEl.checked && navigator.geolocation) {
+        locHint.textContent = "Getting your location…";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            const url = buildMapsUrl({ query, lat: latitude, lng: longitude });
+            openUrl(url);
+          },
+          () => {
+            const url = buildMapsUrl({ query, place: typedPlace || null });
+            openUrl(url);
+          }
+        );
+      } else {
+        const url = buildMapsUrl({ query, place: typedPlace || null });
+        openUrl(url);
+      }
+    });
+
+    openMapsBtn.addEventListener("click", () => {
+      const query = specialtyEl.value;
+      const typedPlace = locationInputEl.value.trim();
+      const url = buildMapsUrl({ query, place: typedPlace || null });
+      openUrl(url);
+    });
+
+    consultBtn.addEventListener("click", () => {
+      alert("This would open your telehealth flow.");
+    });
+    helplineBtn.addEventListener("click", () => {
+      window.location.href = "tel:1091";
+    });
+
+    // First Aid Toggle
+    document.querySelectorAll(".first-aid-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const answer = btn.nextElementSibling;
+        answer.style.display = answer.style.display === "block" ? "none" : "block";
+      });
+    });
+  </script>
+
+</body>
+</html>

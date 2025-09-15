@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SwasthaSetu — Health Chatbot</title>
+<style>
+:root{
+    --primary:#1f3b73;
+    --accent:#ff6f61;
+    --bg:#fefefe;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --green:#16a34a;
+    --orange:#f59e0b;
+    --red:#ef4444;
+    --text:#1a1a1a;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: linear-gradient(180deg, var(--bg), #e6ecf5);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.container {
+    width: 720px;
+    max-width: 100%;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.15);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    text-align: center;
+}
+
+h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.tagline {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+main#chat {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
+    scroll-behavior: smooth;
+}
+
+.msg {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.msg.user {
+    align-self: flex-end;
+    background: linear-gradient(90deg, var(--accent), #ff8a80);
+    color: #fff;
+    text-align: right;
+}
+
+.msg.bot {
+    align-self: flex-start;
+    background: #f5f5f5;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+form#inputForm {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+    align-items: center;
+    background: #fafafa;
+}
+.msg.bot.emergency {
+    color: white;
+    background-color: red;
+    font-weight: bold;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.msg.bot.thinking {
+    font-style: italic;
+    color: gray;
+}
+
+.msg.user {
+    background-color: #d1e7ff;
+    padding: 8px;
+    border-radius: 8px;
+    text-align: right;
+}
+
+form input[type="text"],
+form input[type="number"],
+form select {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.1);
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+}
+
+form input[type="number"] {
+    width: 80px;
+    flex: none;
+}
+
+form button {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+form button:hover {
+    background: #ff4f4f;
+}
+
+footer {
+    padding: 12px 18px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.02));
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.btn {
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.btn.alt {
+    background: #f1f5fb;
+    color: #000;
+    border: 1px solid #e6eef8;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+}
+.button-container {
+    display: flex;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.followup-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    background-color: #1f3b73;
+    color: white;
+}
+
+.followup-btn:hover {
+    background-color: #3b5ca3;
+}
+
+.msg.bot.emergency {
+    color: white;
+    background-color: red;
+    font-weight: bold;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.msg.bot.thinking {
+    font-style: italic;
+    color: gray;
+}
+
+.msg.user {
+    background-color: #d1e7ff;
+    padding: 8px;
+    border-radius: 8px;
+    text-align: right;
+}
+
+</style>
+</head>
+<body>
+
+<a href="withoutlogin.html" class="btn alt">← Back to Dashboard</a>
+
+<div class="container">
+  <header>
+    <h1>SwasthaSetu</h1>
+    <p class="tagline">Describe your symptoms and get preventive care suggestions.</p>
+  </header>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <form id="inputForm">
+    <input id="symptoms" type="text" placeholder="Describe your symptoms (e.g., 'sore throat and mild fever')" autocomplete="off" />
+    <input id="age" type="number" placeholder="Age" min="0" max="120" />
+    <select id="gender" aria-label="gender">
+      <option value="">Gender</option>
+      <option value="female">Female</option>
+      <option value="male">Male</option>
+      <option value="other">Other</option>
+    </select>
+    <button type="submit">Ask</button>
+  </form>
+
+  <footer>
+    <small>Not a medical professional. For emergencies call your local emergency services.</small>
+  </footer>
+</div>
+<script>
+const chatEl = document.getElementById("chat");
+const form = document.getElementById("inputForm");
+const symptomsInput = document.getElementById("symptoms");
+
+let lastCondition = null;
+let symptomData = {}; // Store symptom severity or yes/no answers
+
+function appendMessage(text, cls = "bot") {
+    const div = document.createElement("div");
+    div.className = `msg ${cls}`;
+    div.textContent = text;
+    chatEl.appendChild(div);
+    chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function appendButtons(options) {
+    const container = document.createElement("div");
+    container.className = "button-container";
+
+    options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.className = "followup-btn";
+        btn.onclick = () => handleButtonClick(option);
+        container.appendChild(btn);
+    });
+
+    chatEl.appendChild(container);
+    chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function handleButtonClick(response) {
+    const container = chatEl.querySelector(".button-container");
+    if (container) container.remove();
+
+    appendMessage(response, "user");
+
+    // Save yes/no response for dynamic advice
+    symptomData[lastCondition.condition] = symptomData[lastCondition.condition] || [];
+    symptomData[lastCondition.condition].push(response.toLowerCase());
+
+    setTimeout(() => provideFollowUpAdvice(response), 500);
+}
+
+// Emergency detection
+function checkRedFlags(symptoms) {
+    const lower = symptoms.toLowerCase();
+    const redFlags = [
+        /\bchest\s?pains?\b/i,
+        /\bdifficulty\s?breathing\b/i,
+        /\bshortness\s?of\s?breath\b/i,
+        /\bfaint/i,
+        /\bunconscious/i,
+        /\bsevere\s?abdominal\s?pain\b/i,
+        /\bconfusion\b/i,
+        /\bhigh\s?fever\b/i
+    ];
+    return redFlags.some(flag => flag.test(lower));
+}
+
+// Disease data with remedies and dynamic next steps
+const conditionsData = {
+    'Viral Infection': {
+        keywords: { 'fever': 3, 'cough': 2, 'sore throat': 1, 'body aches': 1, 'runny nose': 1 },
+        advice: ["You may have a viral infection."],
+        remedies: ["Rest adequately.", "Drink plenty of fluids.", "Take paracetamol for fever if safe."],
+        followUps: [
+            { q: "Do you have a high fever?", type: "yesno" },
+            { q: "Are you experiencing fatigue or body aches?", type: "yesno" }
+        ]
+    },
+    'Migraine': {
+        keywords: { 'headache': 3, 'nausea': 2, 'light': 2, 'sound': 1, 'aura': 3 },
+        advice: ["Your symptoms suggest a migraine."],
+        remedies: ["Rest in a dark, quiet room.", "Hydrate well.", "Consider mild pain relief if safe."],
+        followUps: [
+            { q: "Is the headache one-sided?", type: "yesno" },
+            { q: "Do bright lights or sounds worsen your headache?", type: "yesno" }
+        ]
+    },
+    'Stomach Flu': {
+        keywords: { 'stomach': 3, 'pain': 2, 'diarrhea': 2, 'vomit': 2, 'cramps': 1 },
+        advice: ["You may have a stomach flu."],
+        remedies: ["Sip clear fluids frequently.", "Avoid solid foods for a few hours.", "Rest adequately."],
+        followUps: [
+            { q: "Are you experiencing vomiting or diarrhea?", type: "yesno" },
+            { q: "Do you have abdominal cramps?", type: "yesno" }
+        ]
+    },
+    'Allergy': {
+        keywords: { 'sneeze': 2, 'itchy': 2, 'eyes': 1, 'runny nose': 1, 'rash': 2 },
+        advice: ["It looks like an allergic reaction."],
+        remedies: ["Avoid known allergens.", "Consider antihistamines if safe.", "Monitor for breathing difficulties."],
+        followUps: [
+            { q: "Do you have itchy eyes or a rash?", type: "yesno" },
+            { q: "Are your symptoms mild or severe?", type: "text" }
+        ]
+    },
+    'Cold': {
+        keywords: { 'cough': 2, 'sneeze': 2, 'runny nose': 2, 'fever': 1, 'sore throat': 1 },
+        advice: ["You may have a common cold."],
+        remedies: ["Rest and fluids.", "Warm teas or soups may help.", "Monitor fever and consult a doctor if it worsens."],
+        followUps: [
+            { q: "Do you have a mild fever?", type: "yesno" },
+            { q: "Is your throat sore?", type: "yesno" }
+        ]
+    },
+    'Flu': {
+        keywords: { 'fever': 3, 'cough': 3, 'body aches': 2, 'fatigue': 2, 'chills': 2 },
+        advice: ["Your symptoms suggest influenza."],
+        remedies: ["Rest and hydration.", "Use fever-reducing medications if safe.", "Monitor breathing."],
+        followUps: [
+            { q: "Are you experiencing chills?", type: "yesno" },
+            { q: "Do you feel severe fatigue?", type: "yesno" }
+        ]
+    },
+    'Dengue': {
+        keywords: { 'fever': 3, 'joint pain': 3, 'headache': 2, 'rash': 2, 'nausea': 2 },
+        advice: ["Your symptoms may indicate dengue."],
+        remedies: ["Hydrate aggressively.", "Avoid NSAIDs.", "Seek medical care for blood tests."],
+        followUps: [
+            { q: "Do you have severe joint pain?", type: "yesno" },
+            { q: "Is there a skin rash?", type: "yesno" }
+        ]
+    },
+    'Dehydration': {
+        keywords: { 'thirst': 3, 'dry mouth': 2, 'fatigue': 2, 'dizziness': 3, 'urine': 1 },
+        advice: ["You might be dehydrated."],
+        remedies: ["Increase water and electrolytes.", "Rest.", "Seek help if dizziness persists."],
+        followUps: [
+            { q: "Are you feeling dizzy?", type: "yesno" },
+            { q: "Do you have very dark urine?", type: "yesno" }
+        ]
+    },
+    'Anxiety': {
+        keywords: { 'anxious': 3, 'nervous': 2, 'restless': 2, 'panic': 3, 'worry': 2 },
+        advice: ["You may be experiencing anxiety."],
+        remedies: ["Try deep breathing or mindfulness.", "Take short walks.", "Seek professional help if needed."],
+        followUps: [
+            { q: "Are you experiencing panic attacks?", type: "yesno" },
+            { q: "Is it affecting your daily activities?", type: "yesno" }
+        ]
+    }
+};
+
+// Get disease based on symptom score
+function getHealthAdvice(symptoms) {
+    const lower = symptoms.toLowerCase();
+
+    if (checkRedFlags(lower)) {
+        return { text: "🚨 Seek immediate medical attention!", emergency: true };
+    }
+
+    let scores = [];
+    for (const condition in conditionsData) {
+        let score = 0;
+        for (const keyword in conditionsData[condition].keywords) {
+            const regex = new RegExp(`\\b${keyword}\\w*\\b`, 'i');
+            if (regex.test(lower)) score += conditionsData[condition].keywords[keyword];
+        }
+        if (score > 0) scores.push({ condition, score, ...conditionsData[condition] });
+    }
+
+    if (scores.length === 0) {
+        return { text: "Monitor symptoms and consult a doctor if they worsen.", emergency: false };
+    }
+
+    scores.sort((a, b) => b.score - a.score);
+    const topCondition = scores[0];
+    lastCondition = topCondition;
+
+    return { text: topCondition.advice.join(" ") + " Here's what you can do: " + topCondition.remedies.join(" "), emergency: false, followUps: topCondition.followUps };
+}
+
+// Follow-up advice with dynamic next steps
+function provideFollowUpAdvice(userResponse) {
+    if (!lastCondition || !lastCondition.followUps || lastCondition.followUps.length === 0) return;
+
+    const followUp = lastCondition.followUps.shift();
+    symptomData[lastCondition.condition] = symptomData[lastCondition.condition] || [];
+    symptomData[lastCondition.condition].push(userResponse.toLowerCase());
+
+    let reply = "Thanks for the info.";
+
+    // Customize next steps based on disease + responses
+    const resp = userResponse.toLowerCase();
+    switch (lastCondition.condition) {
+        case "Viral Infection":
+        case "Cold":
+        case "Flu":
+            reply = resp.includes("yes") ? "High severity noted. Ensure hydration and rest. Consult a doctor if symptoms persist." : "Mild symptoms. Continue rest and fluids.";
+            break;
+        case "Migraine":
+            reply = resp.includes("one-sided") || resp.includes("yes") ? "Avoid triggers and rest in a dark, quiet room." : "Maintain hydration and rest. Monitor for worsening headache.";
+            break;
+        case "Stomach Flu":
+            reply = resp.includes("yes") ? "Hydrate and use ORS if needed. Monitor symptoms closely." : "Mild discomfort. Hydrate well and rest.";
+            break;
+        case "Allergy":
+            reply = resp.includes("yes") ? "Consider antihistamines and avoid allergens." : "Mild symptoms. Observe and avoid triggers.";
+            break;
+        case "Dengue":
+            reply = resp.includes("yes") ? "Seek immediate medical care!" : "Continue monitoring and hydrate well.";
+            break;
+        case "Dehydration":
+            reply = resp.includes("yes") ? "Increase fluids and electrolytes. Seek help if symptoms persist." : "Mild dehydration. Keep hydrating.";
+            break;
+        case "Anxiety":
+            reply = resp.includes("yes") ? "Consider professional support and practice relaxation techniques." : "Practice mindfulness and self-care.";
+            break;
+    }
+
+    appendMessage(reply, "bot");
+
+    if (lastCondition.followUps.length > 0) {
+        const nextFollowUp = lastCondition.followUps[0];
+        setTimeout(() => {
+            appendMessage(nextFollowUp.q, "bot followup");
+            if (nextFollowUp.type === "yesno") appendButtons(["Yes", "No"]);
+        }, 700);
+    }
+}
+
+// Form submission
+form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg = symptomsInput.value.trim();
+    if (!msg) return;
+
+    appendMessage(msg, "user");
+    symptomsInput.value = "";
+    appendMessage("Thinking...", "bot thinking");
+
+    setTimeout(() => {
+        const thinking = chatEl.querySelector(".msg.bot.thinking:last-child");
+        if (thinking) thinking.remove();
+
+        if (lastCondition && lastCondition.followUps && lastCondition.followUps.length > 0) {
+            provideFollowUpAdvice(msg);
+        } else {
+            const adviceObj = getHealthAdvice(msg);
+            appendMessage(adviceObj.text, adviceObj.emergency ? "bot emergency" : "bot");
+            if (adviceObj.followUps && adviceObj.followUps.length > 0) {
+                const firstFollowUp = adviceObj.followUps[0];
+                setTimeout(() => {
+                    appendMessage(firstFollowUp.q, "bot followup");
+                    if (firstFollowUp.type === "yesno") appendButtons(["Yes", "No"]);
+                }, 700);
+            }
+        }
+    }, 700);
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SwasthaSetu — Elderly Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Uses your existing global styles -->
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Elderly-specific tweaks */
+    .elderly-wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+    .header-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom: 12px; }
+    .profile { display:flex; align-items:center; gap:14px; }
+    .avatar { width:64px; height:64px; border-radius:50%; background:#e0f7fa; display:flex; align-items:center; justify-content:center; font-weight:700; color:#1f3b73; }
+    .welcome h1 { font-size: 1.8rem; color:#1f3b73; }
+    .welcome p { color:#555; font-size:1rem; }
+    .big-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:22px; margin: 18px 0 28px; }
+    .tile { background:#fff; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08); padding:18px; }
+    .tile h2 { color:#1f3b73; font-size:1.3rem; margin-bottom:10px; }
+    .list, .vitals { font-size:1.05rem; }
+    .pill { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border:1px solid #eee; border-radius:10px; margin-bottom:10px; }
+    .pill button { font-size:0.95rem; padding:8px 12px; border:none; border-radius:8px; background:#1f3b73; color:#fff; cursor:pointer; }
+    .pill button[disabled] { background:#9aa7bd; cursor:default; }
+    .vitals input { width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; margin:8px 0; font-size:1.05rem; }
+    .tile .btn { width:100%; padding:12px 16px; font-size:1.05rem; border-radius:10px; }
+    .contacts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .contacts a { display:block; text-decoration:none; background:#e3f2fd; color:#1f3b73; padding:12px 14px; border-radius:10px; text-align:center; font-weight:600; }
+    .tips { display:flex; align-items:center; gap:10px; justify-content:space-between; }
+    .tips p { font-size:1.05rem; color:#333; margin:0; }
+    .lang { display:flex; gap:10px; }
+    .lang button { padding:8px 12px; border:1px solid #ddd; border-radius:8px; background:#fff; cursor:pointer; }
+    .sticky-emergency {
+      position: fixed; right: 20px; bottom: 20px; z-index: 200;
+      background: #e53935; color:#fff; border:none; border-radius:999px;
+      padding: 16px 22px; font-size:1.1rem; font-weight:700; box-shadow:0 12px 28px rgba(229,57,53,0.35); cursor:pointer;
+    }
+    .sticky-emergency:active { transform: scale(0.98); }
+    /* Accessibility: larger touch targets on small screens */
+    @media (max-width: 768px) {
+      .avatar { width:56px; height:56px; }
+      .tile h2 { font-size:1.2rem; }
+      .pill button, .tile .btn { font-size:1rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Back to home (left) -->
+  <div style="text-align:left; padding: 16px 16px 0;">
+    <a href="index.html" class="back-btn" aria-label="Back to Home">&larr; Back to Home</a>
+  </div>
+
+  <section class="elderly-wrap" role="main">
+    <div class="header-row">
+      <div class="profile" aria-label="User profile">
+        <div class="avatar" aria-hidden="true">MS</div>
+        <div class="welcome">
+          <h1>Welcome, Mr. Sharma</h1>
+          <p>Today is <span id="today"></span>. Stay healthy and safe.</p>
+        </div>
+      </div>
+      <div class="lang" aria-label="Language selection">
+        <button type="button" aria-pressed="true">English</button>
+        <button type="button">हिंदी</button>
+      </div>
+    </div>
+
+    <div class="big-grid" aria-live="polite">
+      <!-- Medicines -->
+      <div class="tile" id="meds-tile" aria-labelledby="meds-title">
+        <h2 id="meds-title">💊 Medicine Reminders (Today)</h2>
+        <div class="list" id="meds-list"></div>
+        <button class="btn" id="refill-alert">Request Refill Reminder</button>
+      </div>
+
+      <!-- Vitals -->
+      <div class="tile" aria-labelledby="vitals-title">
+        <h2 id="vitals-title">📈 Vitals Log</h2>
+        <form id="vitals-form" class="vitals" aria-describedby="vitals-help">
+          <input type="text" id="bp" placeholder="Blood Pressure (e.g., 120/80)" aria-label="Blood Pressure" />
+          <input type="number" id="sugar" placeholder="Sugar (mg/dL)" aria-label="Sugar level" />
+          <input type="number" id="pulse" placeholder="Pulse (bpm)" aria-label="Pulse" />
+          <button class="btn" type="submit">Save Vitals</button>
+          <div id="vitals-help" style="font-size:0.9rem; color:#666; margin-top:6px;">
+            Tip: Log daily to track trends or share with your doctor.
+          </div>
+        </form>
+      </div>
+
+      <!-- Appointments -->
+      <div class="tile" aria-labelledby="appt-title">
+        <h2 id="appt-title">📅 Appointments</h2>
+        <div class="list" id="appt-list"></div>
+        <button class="btn" id="add-appt">Add Appointment</button>
+      </div>
+
+      <!-- Safety Check -->
+      <div class="tile" aria-labelledby="safety-title">
+        <h2 id="safety-title">🧍 Safety Check</h2>
+        <p id="safety-status" style="margin-bottom:10px;">Last check-in: <strong>Not yet today</strong></p>
+        <button class="btn" id="checkin">I'm OK</button>
+        <p style="margin-top:10px; font-size:0.95rem; color:#555;">If you miss a check-in, an alert can be sent to your family.</p>
+      </div>
+
+      <!-- Quick Contacts -->
+      <div class="tile" aria-labelledby="contacts-title">
+        <h2 id="contacts-title">📞 Quick Contacts</h2>
+        <div class="contacts">
+          <a href="tel:102" aria-label="Call Ambulance 102">🚑 Ambulance (102)</a>
+          <a href="tel:+911234567890" aria-label="Call Family Member">👪 Family</a>
+          <a href="tel:+911112223334" aria-label="Call Doctor">🩺 Doctor</a>
+          <a href="tel:1097" aria-label="Health Helpline">📞 Health Helpline</a>
+        </div>
+      </div>
+
+      <!-- Daily Tips -->
+      <div class="tile" aria-labelledby="tips-title">
+        <h2 id="tips-title">🗣️ Daily Health Tip</h2>
+        <div class="tips">
+          <p id="tip-text">Drink water regularly and take a 5-minute walk every 2 hours.</p>
+          <button class="btn" id="speak">🔊 Listen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Emergency Button -->
+  <button class="sticky-emergency" id="emer-btn" aria-label="Emergency call">
+    🚨 Emergency
+  </button>
+
+  <script>
+    // Date
+    document.getElementById('today').textContent = new Date().toLocaleDateString();
+
+    // Mock data
+    const meds = [
+      { id: 1, name: 'Metformin 500mg', time: '8:00 AM', taken: false },
+      { id: 2, name: 'Amlodipine 5mg', time: '2:00 PM', taken: false },
+      { id: 3, name: 'Atorvastatin 10mg', time: '9:00 PM', taken: false }
+    ];
+    const appts = [
+      { id: 1, title: 'Dr. Gupta — Cardiology', date: '2025-08-18', time: '10:00 AM', place: 'City Hospital' }
+    ];
+
+    // Render medicines
+    const medsList = document.getElementById('meds-list');
+    function renderMeds() {
+      medsList.innerHTML = '';
+      meds.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'pill';
+        row.innerHTML = `
+          <span><strong>${m.name}</strong><br><small>${m.time}</small></span>
+          <button ${m.taken ? 'disabled' : ''} data-id="${m.id}" aria-label="Mark ${m.name} as taken">
+            ${m.taken ? 'Taken ✓' : 'Mark Taken'}
+          </button>
+        `;
+        medsList.appendChild(row);
+      });
+    }
+    renderMeds();
+
+    medsList.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') {
+        const id = Number(e.target.getAttribute('data-id'));
+        const m = meds.find(x => x.id === id);
+        if (m) { m.taken = true; renderMeds(); }
+      }
+    });
+
+    document.getElementById('refill-alert').addEventListener('click', () => {
+      alert('Refill reminder set. We’ll remind you in 25 days.');
+    });
+
+    // Vitals form
+    document.getElementById('vitals-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bp = document.getElementById('bp').value.trim();
+      const sugar = document.getElementById('sugar').value.trim();
+      const pulse = document.getElementById('pulse').value.trim();
+      if (!bp && !sugar && !pulse) { alert('Please enter at least one vital.'); return; }
+      alert('Vitals saved successfully.');
+      e.target.reset();
+    });
+
+    // Appointments
+    const apptList = document.getElementById('appt-list');
+    function renderAppts() {
+      apptList.innerHTML = appts.map(a =>
+        `<div class="pill">
+          <span><strong>${a.title}</strong><br><small>${a.date} • ${a.time} • ${a.place}</small></span>
+          <button aria-label="Set reminder for ${a.title}" onclick="alert('Reminder set for ${a.time} on ${a.date}.')">Remind Me</button>
+        </div>`
+      ).join('') || '<p>No appointments yet.</p>';
+    }
+    renderAppts();
+
+    document.getElementById('add-appt').addEventListener('click', () => {
+      const title = prompt('Appointment with (e.g., Dr. Sharma — ENT):');
+      if (!title) return;
+      const date = prompt('Date (YYYY-MM-DD):');
+      const time = prompt('Time (e.g., 03:00 PM):');
+      const place = prompt('Place (e.g., City Clinic):');
+      appts.push({ id: Date.now(), title, date, time, place });
+      renderAppts();
+    });
+
+    // Safety Check
+    const safetyStatus = document.getElementById('safety-status');
+    document.getElementById('checkin').addEventListener('click', () => {
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      safetyStatus.innerHTML = `Last check-in: <strong>Today at ${t}</strong>`;
+      alert('Check-in recorded. Family will be notified only if you miss future check-ins.');
+    });
+
+    // TTS for tip
+    const tipText = document.getElementById('tip-text').textContent;
+    document.getElementById('speak').addEventListener('click', () => {
+      try {
+        const utter = new SpeechSynthesisUtterance(tipText);
+        utter.rate = 0.95; utter.pitch = 1; utter.lang = 'en-IN';
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      } catch(e) { alert('Speech not supported on this browser.'); }
+    });
+
+    // Emergency button
+    document.getElementById('emer-btn').addEventListener('click', () => {
+      const confirmCall = confirm('Call Ambulance (102)?');
+      if (confirmCall) window.location.href = 'tel:102';
+    });
+  </script>
+</body>
+</html>

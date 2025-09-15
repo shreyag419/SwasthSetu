@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SwasthaSetu — Full Pre-Screening Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#1f3b73;
+    --accent:#00a8a8;
+    --bg:#f6fbff;
+    --card:#fff;
+    --muted:#6b7280;
+    --green:#16a34a;
+    --orange:#f59e0b;
+    --red:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,var(--bg),#fff);color:#0f172a}
+  header{background:var(--card);padding:16px 20px;border-bottom:1px solid #eef2f7;position:sticky;top:0;z-index:10}
+  .wrap{max-width:1100px;margin:18px auto;padding:0 16px}
+  header .title{display:flex;gap:12px;align-items:center}
+  header h1{font-size:1.15rem;margin:0;color:var(--primary)}
+  header p{margin:0;color:var(--muted);font-size:0.9rem}
+  main{display:grid;grid-template-columns:320px 1fr;gap:18px;margin-top:18px}
+  /* Sidebar */
+  .sidebar{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,0.06)}
+  .sidebar h3{margin:0 0 10px 0;color:var(--primary)}
+  select, button, input[type="text"]{font-family:inherit}
+  .cond-list{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto;padding-right:6px}
+  .cond-btn{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid #eef2f7;background:#fbfdff;cursor:pointer}
+  .cond-btn.active{background:linear-gradient(90deg,#f1f8ff,#fff7fb);border-color:var(--primary);box-shadow:0 6px 18px rgba(31,59,115,0.06)}
+  .small{font-size:0.85rem;color:var(--muted)}
+  /* Content */
+  .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,0.05)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .controls select{padding:10px;border-radius:10px;border:1px solid #e6eef8;min-width:220px}
+  .controls .btn{padding:10px 12px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
+  .controls .btn.alt{background:#f1f5fb;color:var(--primary);border:1px solid #e6eef8}
+  .q{margin-bottom:12px}
+  label.qtext{display:block;font-weight:600;margin-bottom:6px}
+  .radio-row{display:flex;gap:8px;flex-wrap:wrap}
+  .option{padding:8px 12px;border-radius:9px;border:1px solid #eef2f7;background:#fafcff;cursor:pointer}
+  .option.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .result-area{display:flex;gap:18px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .meter{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#e6f4ea 0deg, #e6f4ea 360deg);position:relative}
+  .meter .number{font-size:1.5rem;font-weight:700}
+  .meter .label{font-size:0.85rem;color:var(--muted)}
+  .details{flex:1;min-width:260px}
+  .advice{margin-top:12px;padding:12px;border-radius:10px;background:#fbfbff;border:1px solid #eef2f7}
+  .tier.low{border-left:6px solid var(--green)}
+  .tier.mid{border-left:6px solid var(--orange)}
+  .tier.high{border-left:6px solid var(--red)}
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .muted{color:var(--muted);font-size:0.95rem}
+  footer{max-width:1100px;margin:30px auto 80px;padding:0 16px;text-align:center;color:var(--muted);font-size:0.9rem}
+  .btn {background:var(--primary);color:#fff;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn.alt{background:#f1f5fb;color:var(--primary);border:1px solid #e6eef8}
+  /* responsive */
+  @media (max-width:900px){
+    main{grid-template-columns:1fr; padding-bottom:40px}
+    .sidebar{order:2}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap title">
+      <div>
+        <h1>SwasthaSetu — Pre-Screening Suite</h1>
+        <p class="small">Quick pre-screening for common health risks. For awareness only — not diagnostic.</p>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button id="printBtn" class="btn alt">Print / Save Report</button>
+        <button id="speakBtn" class="btn">🔊 Read Summary</button>
+      </div>
+    </div>
+  </header>
+  <div>
+      <a href="withoutlogin.html" class="btn alt">← Back to Dashboard</a>
+    </div>
+
+  <div class="wrap">
+    <main>
+      <aside class="sidebar card" aria-label="Conditions">
+        <h3>Choose a condition</h3>
+        <div class="cond-list" id="condList" role="list"></div>
+        <div style="margin-top:12px"><small class="muted">Tip: Select any condition to load its questionnaire. Answer honestly for best results.</small></div>
+      </aside>
+
+      <section class="card" aria-live="polite">
+        <div class="controls">
+          <select id="condSelect" aria-label="Select condition">
+            <option value="" disabled selected>-- Select a condition --</option>
+          </select>
+          <button id="startBtn" class="btn">Start / Reset</button>
+          <div style="margin-left:auto" class="small muted" id="maxScoreInfo"></div>
+        </div>
+
+        <div id="questionArea"></div>
+
+        <div id="afterSubmit" style="display:none">
+          <div class="result-area">
+            <div class="meter" id="meter" aria-hidden>
+              <svg id="meterSvg" width="180" height="180" viewBox="0 0 36 36" style="transform:rotate(-90deg)">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831" fill="none" stroke="#e6f4ea" stroke-width="3.2"></path>
+                <path id="meterArc" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831" fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 100"></path>
+              </svg>
+              <div style="position:absolute;text-align:center">
+                <div class="number" id="riskPct">0%</div>
+                <div class="label muted">Risk</div>
+              </div>
+            </div>
+
+            <div class="details">
+              <div id="tierBox" class="tier low">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div>
+                    <div style="font-weight:800" id="tierLabel">LOW RISK</div>
+                    <div class="muted" id="scoreText">Score: 0 / 0</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="muted">Urgency</div>
+                    <div id="urgencyLabel" style="font-weight:700;color:var(--green)">Routine</div>
+                  </div>
+                </div>
+                <div class="advice" id="adviceText"></div>
+                <div class="actions">
+                  <button id="copyBtn" class="btn alt">Copy Summary</button>
+                  <button id="shareBtn" class="btn alt">Share</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <h4 style="margin:0 0 8px 0">Top Risk Factors Detected</h4>
+            <ul id="topFactors"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>Not medical advice — this tool is an educational pre-screening. If in doubt, consult a healthcare professional.</footer>
+
+<script>
+/* ---------- QUESTION BANK (12 conditions) ---------- */
+const questionSets = {
+  diabetes: {
+    title: "Diabetes Risk Test",
+    questions: [
+      { q: "Age over 45 years?", w: 2 },
+      { q: "Family history of diabetes?", w: 2 },
+      { q: "Overweight or BMI &gt; 25?", w: 2 },
+      { q: "High blood pressure diagnosis?", w: 2 },
+      { q: "High cholesterol or triglycerides?", w: 1 },
+      { q: "Physical activity &lt; 3 times/week?", w: 1 },
+      { q: "Frequent urination or excessive thirst?", w: 2 },
+      { q: "Unexplained fatigue or blurred vision?", w: 1 },
+      { q: "History of gestational diabetes (if applicable)?", w: 2 },
+      { q: "Sedentary work/lifestyle?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Maintain healthy diet, regular activity, and annual checkups. Re-screen in 1 year.",
+      mid: "Moderate risk. Consider blood glucose test (FPG/HbA1c) and lifestyle changes (diet, exercise).",
+      high: "High risk. Schedule blood tests (HbA1c, fasting glucose) and consult a clinician urgently."
+    }
+  },
+
+  dementia: {
+    title: "Dementia Awareness Check",
+    questions: [
+      { q: "Often forget recent events or conversations?", w: 2 },
+      { q: "Difficulty following conversations or TV programs?", w: 2 },
+      { q: "Trouble planning or solving familiar problems?", w: 2 },
+      { q: "Losing track of dates, seasons or time?", w: 2 },
+      { q: "Friends/family notice memory changes?", w: 2 },
+      { q: "Difficulty finding words when speaking?", w: 1 },
+      { q: "Frequent misplacing of items and can't retrace steps?", w: 1 },
+      { q: "Withdrawing from social activities?", w: 1 },
+      { q: "Changes in mood or personality?", w: 1 },
+      { q: "Difficulty performing familiar tasks?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Engage mentally and socially, maintain cardiovascular health; retest annually.",
+      mid: "Moderate risk. Discuss concerns with family doctor; consider cognitive evaluation.",
+      high: "High risk. Arrange formal cognitive assessment (MMSE/MoCA) and neurology/geriatrics referral."
+    }
+  },
+
+  heart: {
+    title: "Heart Disease Risk Test",
+    questions: [
+      { q: "Current or recent smoker?", w: 2 },
+      { q: "High blood pressure?", w: 2 },
+      { q: "High cholesterol?", w: 2 },
+      { q: "Diabetes diagnosis?", w: 2 },
+      { q: "Family history of early heart disease?", w: 2 },
+      { q: "Overweight / obesity?", w: 2 },
+      { q: "Little or no physical activity?", w: 1 },
+      { q: "High stress or poor sleep frequently?", w: 1 },
+      { q: "Poor diet high in saturated fats?", w: 1 },
+      { q: "Experience chest pain or unexplained breathlessness?", w: 3 }
+    ],
+    advice: {
+      low: "Low risk. Healthy lifestyle, manage blood pressure/cholesterol, annual checkups.",
+      mid: "Moderate risk. Get BP/lipid profile checked; discuss heart-healthy interventions with your doctor.",
+      high: "High risk. Urgent clinical assessment recommended, especially for chest pain or breathlessness."
+    }
+  },
+
+  stroke: {
+    title: "Stroke Risk Test",
+    questions: [
+      { q: "High blood pressure?", w: 2 },
+      { q: "Atrial fibrillation (irregular heartbeat)?", w: 2 },
+      { q: "Diabetes?", w: 2 },
+      { q: "Current smoker?", w: 2 },
+      { q: "Overweight / obese?", w: 2 },
+      { q: "Family history of stroke?", w: 2 },
+      { q: "High cholesterol?", w: 2 },
+      { q: "Excessive alcohol intake?", w: 1 },
+      { q: "Sedentary lifestyle?", w: 1 },
+      { q: "Previous transient ischemic attack (mini-stroke)?", w: 3 }
+    ],
+    advice: {
+      low: "Low risk. Maintain healthy blood pressure and lifestyle; re-screen periodically.",
+      mid: "Moderate risk. Review vascular risk factors with your physician; consider imaging/testing as advised.",
+      high: "High risk. Immediate medical review recommended — call emergency services if sudden neurological symptoms occur."
+    }
+  },
+
+  osteoporosis: {
+    title: "Osteoporosis Risk Test",
+    questions: [
+      { q: "Age over 50?", w: 2 },
+      { q: "Family history of osteoporosis/fractures?", w: 2 },
+      { q: "Low calcium or vitamin D intake?", w: 1 },
+      { q: "Current smoker or frequent alcohol?", w: 1 },
+      { q: "Previous fragility fractures from minor falls?", w: 3 },
+      { q: "Sedentary with little weight-bearing exercise?", w: 1 },
+      { q: "Loss of height or stooped posture?", w: 2 },
+      { q: "Long-term steroid use?", w: 2 },
+      { q: "Early menopause (if female)?", w: 2 },
+      { q: "Chronic conditions affecting bone health (thyroid, etc.)?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Ensure calcium/vitamin D, weight-bearing exercise and re-screen later.",
+      mid: "Moderate risk. Consider bone density scan (DEXA) and lifestyle/diet interventions.",
+      high: "High risk. Arrange DEXA scan and consult for fracture prevention and treatment options."
+    }
+  },
+
+  depression: {
+    title: "Depression Screening (PHQ-style)",
+    questions: [
+      { q: "Little interest or pleasure in doing things (past 2 weeks)?", w: 2 },
+      { q: "Feeling down, depressed or hopeless (past 2 weeks)?", w: 2 },
+      { q: "Trouble sleeping or sleeping too much?", w: 1 },
+      { q: "Feeling tired or low energy most days?", w: 1 },
+      { q: "Poor appetite or overeating?", w: 1 },
+      { q: "Feeling bad about yourself; worthless?", w: 2 },
+      { q: "Trouble concentrating on tasks?", w: 1 },
+      { q: "Moving or speaking slower or more agitated?", w: 1 },
+      { q: "Avoiding social interactions?", w: 1 },
+      { q: "Thoughts of self-harm or suicide?", w: 4 }
+    ],
+    advice: {
+      low: "Low risk. Monitor mood, maintain social support and healthy habits.",
+      mid: "Moderate risk. Consider speaking to a mental health professional or GP for assessment.",
+      high: "High risk. Seek urgent advice from a clinician or mental health services, especially for self-harm thoughts."
+    }
+  },
+
+  hypertension: {
+    title: "Hypertension (High BP) Risk Test",
+    questions: [
+      { q: "Known high blood pressure diagnosis?", w: 3 },
+      { q: "High-salt diet regularly?", w: 2 },
+      { q: "Overweight / obesity?", w: 2 },
+      { q: "Family history of hypertension?", w: 2 },
+      { q: "Frequent headaches or dizziness?", w: 1 },
+      { q: "Physical activity less than 150 min/week?", w: 1 },
+      { q: "Excess alcohol consumption?", w: 1 },
+      { q: "High stress or poor sleep?", w: 1 },
+      { q: "Smoker or recent smoker?", w: 1 },
+      { q: "No BP check in last 12 months?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Maintain healthy salt intake and activity; check BP annually.",
+      mid: "Moderate risk. Measure BP frequently and consult to manage lifestyle and medications.",
+      high: "High risk. Seek immediate medical review and BP monitoring."
+    }
+  },
+
+  ckd: {
+    title: "Chronic Kidney Disease (CKD) Risk Test",
+    questions: [
+      { q: "Diabetes diagnosis?", w: 3 },
+      { q: "High blood pressure?", w: 2 },
+      { q: "Family history of kidney disease?", w: 2 },
+      { q: "Frequent swelling of ankles/feet?", w: 1 },
+      { q: "Blood or protein in urine previously?", w: 2 },
+      { q: "Long-term use of painkillers (NSAIDs)?", w: 1 },
+      { q: "Heart disease or vascular disease?", w: 1 },
+      { q: "Persistent fatigue or poor appetite?", w: 1 },
+      { q: "Age over 60 years?", w: 1 },
+      { q: "No kidney function tests in last year?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Keep diabetes/BP controlled and have periodic tests (urine, creatinine).",
+      mid: "Moderate risk. Get urine albumin and kidney function (eGFR) tests and review with GP.",
+      high: "High risk. Urgent kidney function testing and nephrology referral recommended."
+    }
+  },
+
+  copd: {
+    title: "COPD / Chronic Lung Disease Risk Test",
+    questions: [
+      { q: "Current or ex-smoker with long history?", w: 3 },
+      { q: "Long-term exposure to air pollution or biomass smoke?", w: 2 },
+      { q: "Chronic cough with sputum production?", w: 2 },
+      { q: "Shortness of breath on mild exertion?", w: 2 },
+      { q: "Frequent chest infections?", w: 1 },
+      { q: "Wheezing or chest tightness?", w: 1 },
+      { q: "Age over 40 years?", w: 1 },
+      { q: "History of asthma in childhood?", w: 1 },
+      { q: "Unintended weight loss?", w: 1 },
+      { q: "No lung function test done (spirometry)?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Avoid smoke exposure, stay active and vaccinate for flu/pneumonia.",
+      mid: "Moderate risk. Consider spirometry and respiratory review; smoking cessation if relevant.",
+      high: "High risk. Urgent respiratory assessment and spirometry recommended."
+    }
+  },
+
+  anaemia: {
+    title: "Anaemia Risk Test",
+    questions: [
+      { q: "Pale skin or frequent fatigue?", w: 2 },
+      { q: "Heavy menstrual bleeding (if female)?", w: 2 },
+      { q: "Poor iron intake or vegetarian diet without supplementation?", w: 1 },
+      { q: "Shortness of breath on exertion?", w: 1 },
+      { q: "Dizziness or lightheadedness?", w: 1 },
+      { q: "History of chronic disease or bleeding?", w: 2 },
+      { q: "Recent surgery or blood loss?", w: 2 },
+      { q: "Pica (craving non-food items)?", w: 2 },
+      { q: "No blood test in last year?", w: 1 },
+      { q: "Family history of blood disorders?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Balanced diet with iron-rich foods; recheck if symptoms persist.",
+      mid: "Moderate risk. Get a full blood count and iron studies; correct deficiencies.",
+      high: "High risk. Urgent blood tests and clinical evaluation recommended."
+    }
+  },
+
+  thyroid: {
+    title: "Thyroid Disorders Risk Test",
+    questions: [
+      { q: "Unexplained weight change (gain or loss)?", w: 2 },
+      { q: "Feeling unusually cold or hot frequently?", w: 1 },
+      { q: "Changes in heart rate (fast or slow)?", w: 1 },
+      { q: "Feeling tired despite adequate sleep?", w: 1 },
+      { q: "Constipation or diarrhea changes?", w: 1 },
+      { q: "Neck swelling or goitre noticed?", w: 2 },
+      { q: "Family history of thyroid disease?", w: 2 },
+      { q: "Irregular periods or fertility issues (if applicable)?", w: 1 },
+      { q: "Sudden changes in mood or memory?", w: 1 },
+      { q: "No TSH/test done in last 2 years?", w: 1 }
+    ],
+    advice: {
+      low: "Low risk. Maintain routine checkups; get TSH if symptoms develop.",
+      mid: "Moderate risk. Consider TSH and thyroid function tests; discuss with GP.",
+      high: "High risk. Prompt thyroid function testing and specialist referral may be needed."
+    }
+  },
+
+  cancer: {
+    title: "General Cancer Risk (Lifestyle & Family History)",
+    questions: [
+      { q: "Strong family history of cancer (close relative)?", w: 3 },
+      { q: "Current smoker or heavy alcohol use?", w: 2 },
+      { q: "Obesity or overweight?", w: 2 },
+      { q: "Poor diet low in fruits/vegetables?", w: 1 },
+      { q: "Little physical activity?", w: 1 },
+      { q: "Exposure to occupational carcinogens?", w: 2 },
+      { q: "Age over 50 years?", w: 2 },
+      { q: "Not up-to-date with screening (mammogram/Pap/colon/PSA)?", w: 2 },
+      { q: "Unexplained weight loss or persistent lumps?", w: 3 },
+      { q: "Persistent unexplained bleeding or cough?", w: 2 }
+    ],
+    advice: {
+      low: "Low risk. Follow age-appropriate screening and healthy lifestyle.",
+      mid: "Moderate risk. Discuss screening options (mammogram, Pap, colon, PSA) and lifestyle changes.",
+      high: "High risk. Urgent clinical assessment and targeted screening recommended."
+    }
+  }
+};
+
+/* ---------- UI / Logic ---------- */
+const condSelect = document.getElementById('condSelect');
+const condList = document.getElementById('condList');
+const questionArea = document.getElementById('questionArea');
+const startBtn = document.getElementById('startBtn');
+const afterSubmit = document.getElementById('afterSubmit');
+const meterArc = document.getElementById('meterArc');
+const riskPct = document.getElementById('riskPct');
+const tierLabel = document.getElementById('tierLabel');
+const tierBox = document.getElementById('tierBox');
+const adviceText = document.getElementById('adviceText');
+const scoreText = document.getElementById('scoreText');
+const urgencyLabel = document.getElementById('urgencyLabel');
+const topFactors = document.getElementById('topFactors');
+const speakBtn = document.getElementById('speakBtn');
+const printBtn = document.getElementById('printBtn');
+const copyBtn = document.getElementById('copyBtn');
+const shareBtn = document.getElementById('shareBtn');
+const maxScoreInfo = document.getElementById('maxScoreInfo');
+
+let currentKey = null;
+let selectedAnswers = []; // array of 0/1 per question
+let lastSummaryUtter = null;
+
+/* Populate select / sidebar */
+(function initList(){
+  for(const key of Object.keys(questionSets)){
+    const item = questionSets[key];
+    // select option
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = item.title;
+    condSelect.appendChild(opt);
+    // sidebar item
+    const btn = document.createElement('button');
+    btn.className = 'cond-btn';
+    btn.type = 'button';
+    btn.innerHTML = `<span>${item.title}</span><small class="muted">Tap to select</small>`;
+    btn.addEventListener('click', ()=>{ condSelect.value = key; loadQuestions(key); highlightActive(key); });
+    condList.appendChild(btn);
+  }
+})();
+
+function loadQuestions(key) {
+  const set = questionSets[key];
+  if (!set) return;
+  currentKey = key;
+  selectedAnswers = new Array(set.questions.length).fill(0);
+
+  questionArea.innerHTML = `
+    <h3 style="margin-top:0">${set.title}</h3>
+    <div class="small muted">Questions: ${set.questions.length}</div>
+    <div id="qList" style="margin-top:12px"></div>
+  `;
+
+  const qList = document.getElementById('qList');
+  set.questions.forEach((qq, i) => {
+    const qdiv = document.createElement('div');
+    qdiv.className = 'q';
+    qdiv.innerHTML = `
+      <label class="qtext">${i + 1}. ${qq.q}</label>
+      <div class="radio-row">
+        <div class="option" role="button" tabindex="0" data-val="0" data-idx="${i}">No</div>
+        <div class="option" role="button" tabindex="0" data-val="1" data-idx="${i}">Yes</div>
+      </div>
+    `;
+    qList.appendChild(qdiv);
+  });
+
+  // bind option clicks
+  qList.querySelectorAll('.option').forEach(el => {
+    el.addEventListener('click', () => { setAnswer(Number(el.dataset.idx), Number(el.dataset.val)); });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') setAnswer(Number(el.dataset.idx), Number(el.dataset.val));
+    });
+  });
+
+  // show max possible score info
+  const maxPossible = set.questions.reduce((s, q) => s + q.w, 0);
+  maxScoreInfo.textContent = `Max score: ${maxPossible}`;
+
+  // add Compute Risk button
+  const computeBtn = document.createElement('button');
+  computeBtn.className = 'btn';
+  computeBtn.textContent = 'Compute Risk';
+  computeBtn.style.marginTop = '10px';
+  computeBtn.addEventListener('click', computeAndShow);
+  questionArea.appendChild(computeBtn);
+
+  // reset results area
+  afterSubmit.style.display = 'none';
+}
+
+
+/* set answer */
+function setAnswer(index, val){
+  selectedAnswers[index] = val;
+  // toggle UI for that question
+  const qDiv = document.querySelector(`.option[data-idx="${index}"][data-val="${val}"]`);
+  const siblings = document.querySelectorAll(`.option[data-idx="${index}"]`);
+  siblings.forEach(s=>s.classList.remove('selected'));
+  if(qDiv) qDiv.classList.add('selected');
+}
+
+/* Start/Reset button */
+startBtn.addEventListener('click', ()=>{
+  if(!currentKey && condSelect.value) loadQuestions(condSelect.value);
+  if(!currentKey){
+    alert('Please select a condition first.');
+    return;
+  }
+  // reset state
+  selectedAnswers = new Array(questionSets[currentKey].questions.length).fill(0);
+  document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+  afterSubmit.style.display = 'none';
+  // scroll to top of questions
+  window.setTimeout(()=>{ document.querySelector('#questionArea').scrollIntoView({behavior:'smooth'}); }, 50);
+});
+
+/* When condition select changes */
+condSelect.addEventListener('change', ()=>{ loadQuestions(condSelect.value); highlightActive(condSelect.value); });
+
+/* Submission: compute score -> show smarter result */
+function computeAndShow(){
+  if(!currentKey) return alert('Choose a condition and answer questions.');
+  const set = questionSets[currentKey];
+  const maxScore = set.questions.reduce((s,q)=>s+q.w,0);
+  let score = 0;
+  const detected = [];
+  set.questions.forEach((q,i)=>{
+    if(selectedAnswers[i]){ score += q.w; detected.push({text:q.q, w:q.w}); }
+  });
+  const pct = Math.round((score / maxScore) * 100);
+  // determine tier
+  let tier = 'low', color = 'var(--green)', urgency = 'Routine';
+  if(pct >= 70){ tier = 'high'; color = 'var(--red)'; urgency = 'See doctor urgently'; }
+  else if(pct >= 40){ tier = 'mid'; color = 'var(--orange)'; urgency = 'Schedule a visit/diagnostic tests'; }
+  else { tier = 'low'; color = 'var(--green)'; urgency = 'Routine check / healthy maintenance'; }
+
+  // set meter
+  const arcPct = Math.min(100, pct);
+  const dash = `${arcPct} ${100-arcPct}`;
+  meterArc.setAttribute('stroke-dasharray', `${arcPct} ${100-arcPct}`);
+  // change color of arc
+  const colorMap = {low: 'var(--green)', mid: 'var(--orange)', high: 'var(--red)'};
+  meterArc.setAttribute('stroke', colorMap[tier]);
+
+  riskPct.textContent = `${pct}%`;
+  tierLabel.textContent = `${tier === 'low' ? 'LOW RISK' : tier === 'mid' ? 'MODERATE RISK' : 'HIGH RISK'}`;
+  scoreText.textContent = `Score: ${score} / ${maxScore}`;
+  urgencyLabel.textContent = urgency;
+
+  // advice block
+  const advice = set.advice[tier === 'low' ? 'low' : tier === 'mid' ? 'mid' : 'high'];
+  adviceText.innerHTML = `<strong>Recommendation:</strong> ${advice}`;
+
+  // style tier box
+  tierBox.className = 'tier ' + (tier === 'low' ? 'low':'mid') ;
+  if(tier === 'high') tierBox.className = 'tier high';
+
+  // show top factors (sorted by weight then presence)
+  detected.sort((a,b)=>b.w - a.w);
+  topFactors.innerHTML = '';
+  if(detected.length === 0) topFactors.innerHTML = '<li class="muted">No key risk factors selected.</li>';
+  else detected.slice(0,5).forEach(f=>{ const li=document.createElement('li'); li.textContent = f.text; topFactors.appendChild(li); });
+
+  afterSubmit.style.display = 'block';
+  // scroll to result
+  setTimeout(()=>{ afterSubmit.scrollIntoView({behavior:'smooth'}); }, 80);
+
+  // store last summary in memory for read/copy
+  lastSummary = {
+    condition: set.title,
+    pct, score, maxScore, tier, urgency, advice, top: detected.slice(0,5)
+  };
+}
+
+/* Submit when user finishes: show button after all questions answered or allow manual compute */
+const observer = new MutationObserver(()=>{ /* no-op placeholder if needed */ });
+observer.observe(questionArea,{childList:true,subtree:true});
+
+/* Provide a compute button at bottom */
+const computeBtn = document.createElement('button');
+computeBtn.className = 'btn';
+computeBtn.textContent = 'Compute Risk';
+computeBtn.style.marginTop = '10px';
+computeBtn.addEventListener('click', computeAndShow);
+document.getElementById('questionArea').appendChild(computeBtn);
+
+/* keyboard: Enter on last question -> compute */
+document.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && document.activeElement.tagName === 'BUTTON' && document.activeElement.classList.contains('option')) computeAndShow(); });
+
+/* Read aloud summary */
+let lastSummary = null;
+speakBtn.addEventListener('click', ()=>{
+  if(!lastSummary) return alert('Compute risk first to get a summary to read.');
+  if(window.speechSynthesis.speaking){ window.speechSynthesis.cancel(); return; } // stop if speaking
+  const s = lastSummary;
+  const text = `${s.condition}. Risk ${s.pct} percent. ${s.tier === 'low' ? 'Low risk.' : s.tier === 'mid' ? 'Moderate risk.' : 'High risk.'} ${s.advice}`;
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 1; utt.pitch = 1;
+  window.speechSynthesis.speak(utt);
+});
+
+/* Print / Save */
+printBtn.addEventListener('click', ()=>{
+  if(!lastSummary) return alert('Please compute a result to print.');
+  // build a printable summary in a new window
+  const s = lastSummary;
+  const html = `
+    <html><head><title>Health Screening Report</title>
+    <style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h1{color:${getComputedStyle(document.documentElement).getPropertyValue('--primary')||'#133'} }</style>
+    </head><body>
+    <h1>${s.condition} — Screening Report</h1>
+    <p><strong>Risk:</strong> ${s.pct}% (${s.tier.toUpperCase()})</p>
+    <p><strong>Score:</strong> ${s.score || s.score} / ${s.maxScore}</p>
+    <p><strong>Urgency:</strong> ${s.urgency}</p>
+    <h3>Recommendation</h3><p>${s.advice}</p>
+    <h3>Top Factors</h3><ul>${s.top.map(t=>`<li>${t.text}</li>`).join('')}</ul>
+    <p>Generated by SwasthaSetu Pre-Screening Tool</p>
+    </body></html>
+  `;
+  const w = window.open('','_blank','width=800,height=600');
+  w.document.write(html);
+  w.document.close();
+  w.print();
+});
+
+/* Copy summary */
+copyBtn.addEventListener('click', async ()=>{
+  if(!lastSummary) return alert('Compute a result first.');
+  const s = lastSummary;
+  const text = `${s.condition} — Risk ${s.pct}% (${s.tier.toUpperCase()})\nUrgency: ${s.urgency}\nRecommendation: ${s.advice}\nTop factors:\n${s.top.map(t=>'- '+t.text).join('\n')}`;
+  await navigator.clipboard.writeText(text);
+  alert('Summary copied to clipboard ✅');
+});
+
+/* Web Share if supported */
+shareBtn.addEventListener('click', async ()=>{
+  if(!lastSummary) return alert('Compute a result first.');
+  const s = lastSummary;
+  const text = `${s.condition} — Risk ${s.pct}% (${s.tier.toUpperCase()})\nRecommendation: ${s.advice}`;
+  if(navigator.share){
+    try{ await navigator.share({title:'Health Screening Summary',text}); } catch(e){}
+  } else {
+    alert('Sharing not supported on this device. Use Copy instead.');
+  }
+});
+
+/* Auto-compute when all questions answered? Optional: we'll keep manual compute for user control */
+
+/* Utility: initial empty load */
+document.addEventListener('DOMContentLoaded', ()=>{
+  // nothing selected initially
+});
+</script>
+</body>
+</html>

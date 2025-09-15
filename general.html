@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>General User Dashboard (15–30)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<style>
+:root{
+  --pink:#2d89ef;           /* used as primary accent in your CSS */
+  --pink-700:#1565c0;       /* darker accent */
+  --deep:#153462;
+  --muted:#6b7280;
+  --bg1:#c3d5e3;
+  --bg2:#f0f9ff;
+  --card:#ffffff;
+  --ring:#6597c5;
+  --shadow:0 10px 20px rgba(127, 205, 241, 0.2);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter,system-ui,Segoe UI,Arial; color:#1f2937;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));
+}
+
+/* Header */
+.header{
+  position:sticky; top:0; z-index:10;
+  background:#fff; box-shadow:0 4px 20px rgba(0,0,0,.06);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px;
+}
+.brand{font-weight:800; color:#1565c0; letter-spacing:.2px}
+.points{
+  display:flex; gap:10px; align-items:center; color:#1f2937;
+  font-weight:600;
+}
+.badge{background:#e6f4ff; color:#1565c0; padding:6px 10px; border-radius:999px; font-size:.85rem}
+
+/* Intro */
+.container{max-width:1100px; margin:0 auto; padding:18px}
+.title{font-size:2rem; color:#0d47a1; text-align:center; margin:22px 0 6px}
+.subtitle{color:#5c676d; text-align:center; margin:0 0 24px}
+
+/* Welcome tile */
+.welcome{
+  background:linear-gradient(180deg,#eaf6ff,#fff);
+  border-radius:18px; padding:18px; display:grid; gap:10px;
+  box-shadow:var(--shadow); border-top:4px solid var(--pink);
+}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.moods button{
+  font-size:1.25rem; background:#fff; border:1px solid #cfe8ff;
+  padding:8px 10px; border-radius:10px; cursor:pointer; transition:.2s;
+}
+.moods button.active, .moods button:hover{transform:translateY(-2px); box-shadow:var(--shadow)}
+
+/* Cards grid */
+.grid{
+  display:grid; gap:22px;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  margin:24px 0 60px;
+}
+.card{
+  background:var(--card); border-radius:16px; padding:18px;
+  border-top:4px solid var(--pink);
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+  transition:.25s; cursor:pointer; display:flex; flex-direction:column; gap:6px;
+}
+.card:hover{transform:translateY(-6px) scale(1.02); box-shadow:var(--shadow)}
+.card .icon-wrap{
+  width:90px; height:90px; border-radius:50%;
+  display:grid; place-items:center; margin:6px auto 10px;
+  background:linear-gradient(135deg,#bfdbfe,#93c5fd); color:white; font-size:2rem;
+  box-shadow:0 6px 14px rgba(0,0,0,.08)
+}
+.card h3{margin:6px 0 6px; text-align:center; color:#153462}
+.card p{margin:0; color:var(--muted); text-align:center}
+.btn{
+  background:var(--pink); border:none; color:#fff; padding:10px 16px;
+  border-radius:10px; cursor:pointer; font-weight:600; transition:.2s; width:max-content;
+}
+.btn:hover{background:var(--pink-700)}
+.btn-light{background:#e6f4ff; color:#1565c0}
+.btn-row{display:flex; gap:10px; justify-content:center; margin-top:8px}
+
+/* Modal */
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:18px}
+.modal.is-open{display:flex}
+.sheet{
+  background:#fff; max-width:680px; width:100%; border-radius:16px; padding:18px 18px 20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25); position:relative; animation:pop .2s ease-out;
+  max-height:85vh; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+}
+@keyframes pop{from{transform:translateY(8px); opacity:0} to{transform:none; opacity:1}}
+.sheet h4{margin:6px 0 10px; color:#153462}
+.sheet p{color:#4b5563}
+.close-x{position:absolute; top:10px; right:12px; font-size:22px; color:#1565c0; cursor:pointer}
+
+/* Form bits */
+label{display:block; margin:.5rem 0 .25rem; font-weight:600}
+input[type="text"],input[type="number"],input[type="time"],input[type="date"],textarea,select{
+  width:100%; padding:10px 12px; border:1px solid #cfe8ff; border-radius:10px; outline:none;
+}
+hr{border:none; height:1px; background:#d7ebff; margin:14px 0}
+
+/* Small helper */
+.kicker{font-size:.9rem; color:#6b7280}
+.footer-note{color:#6b7280; font-size:.85rem; text-align:center; margin:26px 0}
+
+/* ===== Community Tabs & Widgets ===== */
+.tabbar{
+  display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px;
+}
+.tabbar button{
+  border:1px solid #cfe8ff; background:#fff; padding:8px 10px; border-radius:999px; cursor:pointer;
+}
+.tabbar button.active{ background:#e6f4ff; color:#1565c0; border-color:#b3daff; }
+.tabpanel{ display:none; }
+.tabpanel.active{ display:block; }
+
+.list{
+  display:grid; gap:10px; margin-top:8px;
+}
+.item{
+  border:1px solid #e6f4ff; border-radius:12px; padding:10px; background:#fff;
+}
+.item h5{ margin:0 0 6px; color:#153462 }
+.meta{ font-size:.8rem; color:#6b7280 }
+.inline{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.badge-sm{
+  background:#eef6ff; color:#1565c0; padding:3px 8px; border-radius:999px; font-size:.75rem;
+}
+.progress{
+  height:8px; background:#eef2f7; border-radius:999px; overflow:hidden;
+}
+.progress>span{ display:block; height:100%; background:linear-gradient(90deg,#93c5fd,#2d89ef); width:0%}
+
+/* Tiny calendar visual */
+.calendar{
+  display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:8px 0 10px;
+}
+.calendar div{
+  background:#f7fbff; border:1px dashed #d7ebff; border-radius:8px; padding:8px; text-align:center; font-size:.85rem;
+}
+.calendar .has-event{ background:#e6f4ff; border-color:#b3daff; font-weight:700 }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">SwasthaSetu • General</div>
+  <div class="points">
+    <span id="streak" class="badge">🔥 Streak: 0</span>
+    <span id="points" class="badge">⭐ Points: 0</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <h1 class="title">General User Dashboard</h1>
+  <p class="subtitle">Daily check-in, wellness tips, reports & insights — built for ages 15–30.</p>
+
+  <!-- Welcome -->
+  <section class="welcome">
+    <div class="row" style="justify-content:space-between">
+      <div style="font-weight:700; font-size:1.05rem;">Hi <span id="name">Shreya</span> 👋 Hope you’re feeling good today.</div>
+    </div>
+    <div class="row" style="gap:14px">
+      <div><strong>Mood today:</strong></div>
+      <div class="moods" id="moodRow">
+        <button data-mood="sunny" title="Good">🌞</button>
+        <button data-mood="neutral" title="Okay">😐</button>
+        <button data-mood="sad" title="Low">😔</button>
+        <button data-mood="overwhelmed" title="Overwhelmed">😖</button>
+      </div>
+      <button id="saveMood" class="btn" type="button">Save Check-in</button>
+    </div>
+    <div class="row" style="gap:10px">
+      <div class="kicker"><strong>Quote of the Day:</strong> <em id="qod">“You are not alone.”</em></div>
+    </div>
+  </section>
+
+  <!-- Cards -->
+  <section class="grid" style="margin-top:18px">
+
+    <!-- My Health Zone -->
+<article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://cdn-icons-png.flaticon.com/512/2966/2966486.png" 
+         alt="Health Icon" 
+         style="width:60%; height:60%; border-radius:50%">
+  </div>
+  <h3>My Health Zone</h3>
+  <p>Stress check, early anxiety/depression screen, guided breathing & journaling.</p>
+  <div class="btn-row">
+    <button class="btn open-modal" data-modal="mental">Open</button>
+  </div>
+</article>
+
+    <!-- Digital Fatigue -->
+   <article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://cdn-icons-png.flaticon.com/512/2910/2910763.png" 
+         alt="Fatigue Icon" 
+         style="width:60%; height:60%; border-radius:10%">
+  </div>
+      <h3>Digital Fatigue Test</h3>
+      <p>Check screen-time strain and get the 20-20-20 nudge + stretches.</p>
+      <div class="btn-row"><button class="btn open-modal" data-modal="fatigue">Start</button></div>
+    </article>
+
+    <!-- Focus & Career Wellness -->
+    <article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" 
+         alt="Focus Icon" 
+         style="width:60%; height:60%; border-radius:10%">
+  </div>
+      <h3>Focus & Career Wellness</h3>
+      <p>Focus check, Dopamine Detox tracker, study scheduler & reminders, productivity zone.</p>
+      <div class="btn-row"><button class="btn open-modal" data-modal="focus">Open</button></div>
+    </article>
+
+    <!-- Lifestyle Insights -->
+    <article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://cdn-icons-png.flaticon.com/512/3721/3721123.png" 
+         alt="Focus Icon" 
+         style="width:60%; height:60%; border-radius:10%">
+  </div>
+      <h3>Lifestyle Insights</h3>
+      <p>Food-Mood link, Sleep hygiene test, and inactivity nudges.</p>
+      <div class="btn-row"><button class="btn open-modal" data-modal="lifestyle">Try</button></div>
+    </article>
+
+    <!-- Emotional Toolkit -->
+   <article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://cdn-icons-png.flaticon.com/512/3062/3062634.png" 
+         alt="wellness Icon" 
+         style="width:60%; height:60%; border-radius:10%">
+  </div>
+      <h3>Emotional Toolkit</h3>
+      <p>Daily journal, art/doodle prompt, mind game, private diary.</p>
+      <div class="btn-row"><button class="btn open-modal" data-modal="toolkit">Open</button></div>
+    </article>
+
+    <!-- Relationship & Peer Pressure -->
+    <article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://cdn-icons-png.flaticon.com/512/2910/2910769.png" 
+         alt="Focus Icon" 
+         style="width:60%; height:60%; border-radius:10%">
+  </div>
+      <h3>Relationship & Peer Pressure</h3>
+      <p>Social media overload quiz, healthy relationship self-test & “say no” tips.</p>
+      <div class="btn-row"><button class="btn open-modal" data-modal="relationships">Explore</button></div>
+    </article>
+
+    <!-- Peer Support & Community -->
+    <article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://static.thenounproject.com/png/peer-support-icon-6999135-512.png" 
+         alt="Focus Icon" 
+         style="width:60%; height:60%; border-radius:10%">
+  </div>
+      <h3>Peer Support & Community</h3>
+      <p>Join circles, Q&A, polls, threads, events & resources.</p>
+      <div class="btn-row"><button class="btn open-modal" data-modal="community">Connect</button></div>
+    </article>
+
+    <!-- Rewards & Nudges -->
+    <article class="card" data-modal="mental">
+  <div class="icon-wrap">
+    <img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png" 
+         alt="Focus Icon" 
+         style="width:60%; height:60%; border-radius:10%">
+  </div>
+      <h3>Rewards & Nudges</h3>
+      <p>Earn points for check-ins and tasks. Keep your streak and unlock goodies!</p>
+      <div class="btn-row"><button class="btn open-modal" data-modal="rewards">View</button></div>
+    </article>
+
+  </section>
+
+  <p class="footer-note">Built mobile-first • No personal data leaves your device • Replace assets and copy as you like</p>
+</main>
+
+<!-- MODAL: My Health Zone -->
+<div class="modal" id="modal-mental">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>🧠 My Health Zone</h4>
+    <p class="kicker">Quick screens provide supportive nudges — not a medical diagnosis.</p>
+
+    <label>Stress Level (0–10)</label>
+    <input type="number" id="stress" min="0" max="10" placeholder="e.g. 6">
+
+    <hr>
+    <strong>Mini Anxiety/Depression Screen</strong>
+    <p class="kicker">Last 2 weeks, how often have you had the following? (0=None, 1=Several days, 2=More than half, 3=Nearly every day)</p>
+
+    <label>Feeling nervous, anxious, or on edge</label>
+    <select id="gad1"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <label>Worrying too much about different things</label>
+    <select id="gad2"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <label>Little interest or pleasure in doing things</label>
+    <select id="phq1"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <label>Feeling down, depressed, or hopeless</label>
+    <select id="phq2"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <div class="btn-row">
+      <button class="btn" id="runMH">Get Suggestions</button>
+    </div>
+    <div id="mhResult" style="margin-top:10px"></div>
+
+    <hr>
+    <strong>Quick Sessions</strong>
+    <div class="btn-row">
+      <button class="btn btn-light" id="breathBtn">4-7-8 Breathing (1 min)</button>
+      <button class="btn btn-light" id="journalBtn">Open Journal</button>
+      <button class="btn btn-light" id="talkBtn">Talk to AI (mock)</button>
+    </div>
+    <p id="breathingGuide" class="kicker"></p>
+  </div>
+</div>
+
+<!-- MODAL: Digital Fatigue -->
+<div class="modal" id="modal-fatigue">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>💻 Digital Fatigue Test</h4>
+    <label>Hours on screens today</label>
+    <input type="number" id="hrs" min="0" step="0.5" placeholder="e.g. 6" />
+    <label>Symptoms (check any)</label>
+    <div>
+      <label><input type="checkbox" class="sym" value="eyes"> Blurry/dry eyes</label><br>
+      <label><input type="checkbox" class="sym" value="headache"> Headache</label><br>
+      <label><input type="checkbox" class="sym" value="neck"> Neck/shoulder pain</label>
+    </div>
+    <div class="btn-row"><button class="btn" id="fatigueRun">Assess</button></div>
+    <div id="fatigueResult" style="margin-top:10px"></div>
+    <hr>
+    <p class="kicker"><strong>20-20-20 rule:</strong> every 20 minutes, look 20 feet away for 20 seconds.</p>
+    <div class="btn-row"><button class="btn btn-light" id="start2020">Start 20-min Timer</button></div>
+    <p id="timerMsg" class="kicker"></p>
+  </div>
+</div>
+
+<!-- MODAL: Focus & Career -->
+<div class="modal" id="modal-focus">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>🎯 Focus & Career Wellness</h4>
+    <label>Focus today (0–10)</label>
+    <input type="number" id="focusVal" min="0" max="10" placeholder="e.g. 7" />
+    <div class="btn-row"><button class="btn" id="focusSuggest">Suggest Routine</button></div>
+    <div id="focusResult" style="margin-top:8px"></div>
+
+    <hr>
+    <strong>Dopamine Detox Tracker</strong>
+    <p class="kicker">Pick a detox goal for today (limit socials/shorts/junk scrolling).</p>
+    <div class="btn-row">
+      <button class="btn btn-light detox" data-day="today">Mark Today ✅</button>
+      <button class="btn btn-light detox" data-day="streak">View Detox Streak</button>
+    </div>
+    <p id="detoxMsg" class="kicker"></p>
+
+    <hr>
+    <strong>Study Scheduler</strong>
+    <label>Task</label><input id="task" type="text" placeholder="Finish chapter 4" />
+    <label>When</label><input id="taskTime" type="time" />
+    <div class="btn-row"><button class="btn" id="addTask">Add Task</button></div>
+    <div id="taskList" class="kicker" style="margin-top:8px"></div>
+
+    <hr>
+    <strong>Productivity Zone</strong>
+      <div class="btn-row">
+      <button class="btn btn-light" onclick="playNoise('lofi')">Lofi</button>
+      <button class="btn btn-light" onclick="playNoise('white')">White Noise</button>
+      <button class="btn btn-light" onclick="stopNoise()">Stop</button>
+    </div>
+    <audio id="player" crossorigin="anonymous"></audio>
+  </div>
+</div>
+
+<!-- MODAL: Lifestyle Insights -->
+<div class="modal" id="modal-lifestyle">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>🌱 Lifestyle Insights</h4>
+
+    <strong>Food–Mood Link</strong>
+    <label>How was your mood after your last meal?</label>
+    <select id="foodMood"><option>Better</option><option>Same</option><option>Worse</option></select>
+    <label>Meal type</label>
+    <select id="mealType"><option>Balanced</option><option>High sugar</option><option>Very late meal</option></select>
+    <div class="btn-row"><button class="btn" id="fmRun">Analyze</button></div>
+    <div id="fmResult" class="kicker" style="margin-top:8px"></div>
+
+    <hr>
+    <strong>Sleep Hygiene Test</strong>
+    <label>Bedtime (approx.)</label><input type="time" id="bed"/>
+    <label>Wakeups/night</label><input type="number" id="wake" min="0" />
+    <div class="btn-row"><button class="btn" id="sleepRun">Get Tips</button></div>
+    <div id="sleepResult" class="kicker" style="margin-top:8px"></div>
+
+    <hr>
+    <strong>Inactivity Nudge</strong>
+    <div class="btn-row"><button class="btn btn-light" id="inactiveNudge">Have I been inactive?</button></div>
+    <p id="inactiveMsg" class="kicker"></p>
+  </div>
+</div>
+
+<!-- MODAL: Emotional Toolkit -->
+<div class="modal" id="modal-toolkit">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>🧰 Emotional Toolkit</h4>
+
+    <strong>Journal of the Day</strong>
+    <label>Prompt</label>
+    <p class="kicker" id="prompt">What’s one tiny win from today?</p>
+    <label>Your entry</label>
+    <textarea id="journal" rows="4" placeholder="Write freely…"></textarea>
+    <div class="btn-row"><button class="btn" id="saveJournal">Save to Diary</button></div>
+    <div id="journalMsg" class="kicker"></div>
+
+    <hr>
+    <strong>Art / Doodle Prompt</strong>
+    <p class="kicker">Draw “how calm feels” using three lines + two shapes. (Open your favorite doodle app!)</p>
+
+    <hr>
+    <strong>Daily Mind Game</strong>
+    <p class="kicker">Count backwards from 100 by 7s for 60 seconds. Tap done when complete.</p>
+    <div class="btn-row"><button class="btn btn-light" id="mindDone">Done</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Relationships -->
+<div class="modal" id="modal-relationships">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>🤝 Relationship & Peer Pressure</h4>
+    <strong>Social Media Overload</strong>
+    <label>Hours on social apps today</label><input type="number" id="smHrs" min="0" step=".5" />
+    <div class="btn-row"><button class="btn" id="smAssess">Assess</button></div>
+    <div id="smResult" class="kicker"></div>
+
+    <hr>
+    <strong>Healthy Relationship Self-Test</strong>
+    <label>Do you feel respected and heard?</label>
+    <select id="rel1"><option>Yes</option><option>Sometimes</option><option>No</option></select>
+    <label>Any fear of partner’s reaction?</label>
+    <select id="rel2"><option>No</option><option>Sometimes</option><option>Yes</option></select>
+    <div class="btn-row"><button class="btn" id="relAssess">Get Guidance</button></div>
+    <div id="relResult" class="kicker"></div>
+
+    <hr>
+    <strong>“Say No with Confidence”</strong>
+    <p class="kicker">Use the 3-step script: <em>Acknowledge</em> → <em>Decline</em> → <em>Offer alternative</em>.<br>Example: “I get it’s fun, but I’m skipping tonight. Let’s grab chai tomorrow?”</p>
+  </div>
+</div>
+
+<!-- MODAL: Community (UPGRADED) -->
+<div class="modal" id="modal-community">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>👥 Peer Support & Community</h4>
+    <p class="kicker">Everything runs locally on this device. Join circles, ask questions, vote on polls, share resources & plan events.</p>
+
+    <div class="tabbar" id="commTabs">
+      <button class="active" data-tab="qa">Q&A</button>
+      <button data-tab="circles">Circles</button>
+      <button data-tab="polls">Polls</button>
+      <button data-tab="threads">Threads</button>
+      <button data-tab="events">Calendar</button>
+      <button data-tab="resources">Resources</button>
+    </div>
+
+    <!-- Q&A -->
+    <section class="tabpanel active" id="tab-qa">
+      <label>Ask anonymously</label>
+      <input type="text" id="qaQuestion" placeholder="e.g. Any tips to manage exam stress?" />
+      <div class="btn-row">
+        <button class="btn" id="qaPost">Post Question (+3 ⭐)</button>
+      </div>
+      <div class="list" id="qaList"></div>
+    </section>
+
+    <!-- Circles -->
+    <section class="tabpanel" id="tab-circles">
+      <p class="kicker">Pick interests to join. You can join/leave anytime.</p>
+      <div class="inline" id="circleButtons" style="margin:6px 0 8px;">
+        <!-- buttons injected by JS -->
+      </div>
+      <div class="item">
+        <h5>Your Circles</h5>
+        <div id="myCircles" class="kicker">None yet — join one above!</div>
+      </div>
+    </section>
+
+    <!-- Polls -->
+    <section class="tabpanel" id="tab-polls">
+      <div class="item">
+        <h5>Create a quick poll</h5>
+        <label>Question</label>
+        <input type="text" id="pollQ" placeholder="e.g. Best time for a study sprint?" />
+        <label>Options (comma-separated)</label>
+        <input type="text" id="pollOpts" placeholder="Morning, Afternoon, Evening" />
+        <div class="btn-row"><button class="btn" id="pollCreate">Create Poll (+2 ⭐)</button></div>
+      </div>
+      <div class="list" id="pollList"></div>
+    </section>
+
+    <!-- Threads -->
+    <section class="tabpanel" id="tab-threads">
+      <label>Start a support thread</label>
+      <input type="text" id="threadTitle" placeholder="e.g. Breakup support thread" />
+      <textarea id="threadBody" rows="3" placeholder="Say something kind or ask for help…"></textarea>
+      <div class="btn-row"><button class="btn" id="threadCreate">Start Thread (+3 ⭐)</button></div>
+      <div class="list" id="threadList"></div>
+    </section>
+
+    <!-- Calendar -->
+    <section class="tabpanel" id="tab-events">
+      <div class="inline">
+        <div style="flex:1">
+          <label>Event title</label>
+          <input type="text" id="eventTitle" placeholder="Walk & Talk meet" />
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" id="eventDate" />
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn" id="eventAdd">Add to Calendar (+2 ⭐)</button></div>
+      <div class="calendar" id="calendarGrid"></div>
+      <div class="list" id="eventList"></div>
+    </section>
+
+    <!-- Resources -->
+    <section class="tabpanel" id="tab-resources">
+      <div class="inline">
+        <div style="flex:1">
+          <label>Title</label>
+          <input type="text" id="resTitle" placeholder="Free campus counseling" />
+        </div>
+        <div style="flex:1">
+          <label>Notes / Link</label>
+          <input type="text" id="resLink" placeholder="e.g. Room B-203, 10–5pm or https://…" />
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn" id="resAdd">Share Resource (+2 ⭐)</button></div>
+      <div class="list" id="resList"></div>
+    </section>
+
+  </div>
+</div>
+
+<!-- MODAL: Rewards -->
+<div class="modal" id="modal-rewards">
+  <div class="sheet">
+    <span class="close-x" data-close>✕</span>
+    <h4>🎁 Rewards & Nudges</h4>
+    <p class="kicker">Earn points for healthy actions. Keep your daily streak going!</p>
+    <div id="rewardsList" class="kicker"></div>
+    <hr>
+    <div class="btn-row">
+      <button class="btn btn-light" onclick="redeem(50,'Wallpaper Pack')">Redeem 50 ⭐</button>
+      <button class="btn btn-light" onclick="redeem(75,'Lofi Playlist Access')">Redeem 75 ⭐</button>
+      <button class="btn btn-light" onclick="redeem(120,'Book Coupon')">Redeem 120 ⭐</button>
+    </div>
+    <p id="redeemMsg" class="kicker"></p>
+  </div>
+</div>
+
+<script>
+/* ---------- Helpers & State ---------- */
+const $ = (q,root=document)=>root.querySelector(q);
+const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+
+const state = {
+  name: localStorage.getItem('name') || 'Meghna',
+  points: parseInt(localStorage.getItem('points')||'0',10),
+  streak: parseInt(localStorage.getItem('streak')||'0',10),
+  lastCheck: localStorage.getItem('lastCheck') || '',
+  detoxDays: parseInt(localStorage.getItem('detoxDays')||'0',10),
+  tasks: JSON.parse(localStorage.getItem('tasks')||'[]'),
+
+  // Community state
+  qa: JSON.parse(localStorage.getItem('qa')||'[]'),            // [{id,q,up:0,answers:[]}]
+  circles: JSON.parse(localStorage.getItem('circles')||'[]'),  // ['Coding','Music',...]
+  polls: JSON.parse(localStorage.getItem('polls')||'[]'),      // [{id,q,opts:[{t,c}],voted:false}]
+  threads: JSON.parse(localStorage.getItem('threads')||'[]'),  // [{id,title,body,hearts}]
+  events: JSON.parse(localStorage.getItem('events')||'[]'),    // [{id,title,date}]
+  resources: JSON.parse(localStorage.getItem('resources')||'[]') // [{id,title,link}]
+};
+
+function saveState(){
+  localStorage.setItem('name',state.name);
+  localStorage.setItem('points',String(state.points));
+  localStorage.setItem('streak',String(state.streak));
+  localStorage.setItem('lastCheck',state.lastCheck);
+  localStorage.setItem('detoxDays',String(state.detoxDays));
+  localStorage.setItem('tasks',JSON.stringify(state.tasks));
+
+  localStorage.setItem('qa',JSON.stringify(state.qa));
+  localStorage.setItem('circles',JSON.stringify(state.circles));
+  localStorage.setItem('polls',JSON.stringify(state.polls));
+  localStorage.setItem('threads',JSON.stringify(state.threads));
+  localStorage.setItem('events',JSON.stringify(state.events));
+  localStorage.setItem('resources',JSON.stringify(state.resources));
+}
+
+function addPoints(n){
+  state.points += n;
+  $('#points').textContent = `⭐ Points: ${state.points}`;
+  saveState();
+}
+
+/* ---------- Header/Welcome ---------- */
+function initWelcome(){
+  $('#name').textContent = state.name;
+  $('#points').textContent = `⭐ Points: ${state.points}`;
+  $('#streak').textContent = `🔥 Streak: ${state.streak}`;
+
+  // select mood
+  const moodRow = $('#moodRow');
+  let selected = null;
+  moodRow.addEventListener('click', (e)=>{
+    if(e.target.tagName!=='BUTTON') return;
+    selected = e.target.dataset.mood;
+    $$('.moods button').forEach(b=>b.classList.remove('active'));
+    e.target.classList.add('active');
+  });
+
+  $('#saveMood').addEventListener('click', ()=>{
+    if(!selected){ alert('Pick a mood first 🙂'); return; }
+    const today = new Date().toISOString().slice(0,10);
+    if(state.lastCheck !== today){
+      // new day: increment streak
+      const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+      state.streak = (state.lastCheck===yesterday) ? state.streak+1 : 1;
+      state.lastCheck = today;
+      addPoints(5); // mood check-in reward
+      $('#streak').textContent = `🔥 Streak: ${state.streak}`;
+      saveState();
+      alert(`Mood saved: ${selected}. Streak +1, Points +5 ⭐`);
+    }else{
+      alert('Already checked in today ✔️');
+    }
+  });
+
+  $('#renameBtn')?.addEventListener('click', ()=>{
+    const n = prompt('Your name:', state.name);
+    if(n && n.trim()){ state.name = n.trim(); $('#name').textContent = state.name; saveState(); }
+  });
+}
+
+/* ---------- Modals ---------- */
+$$('.open-modal').forEach(btn=>{
+  btn.addEventListener('click', ()=>openModal(btn.dataset.modal));
+});
+$$('.card').forEach(c=>{
+  c.addEventListener('click', (e)=>{
+    if(e.target.classList.contains('open-modal')) return;
+    openModal(c.dataset.modal);
+  });
+});
+$$('.modal [data-close]').forEach(x=>{
+  x.addEventListener('click', ()=>x.closest('.modal').classList.remove('is-open'));
+});
+function openModal(key){ $(`#modal-${key}`).classList.add('is-open'); }
+window.addEventListener('keydown',(e)=>{ if(e.key==='Escape') $$('.modal').forEach(m=>m.classList.remove('is-open')); });
+
+/* ---------- My Health Zone logic ---------- */
+$('#runMH').addEventListener('click', ()=>{
+  const stress = Number($('#stress').value||0);
+  const gad = Number($('#gad1').value)+Number($('#gad2').value);
+  const phq = Number($('#phq1').value)+Number($('#phq2').value);
+  let lines=[];
+  if(stress>=7) lines.push('• Stress high — try 1 min of paced breathing and a short walk.');
+  else if(stress>=4) lines.push('• Moderate stress — do 3 deep breaths and write a quick to-do.');
+  else lines.push('• Low stress — nice! keep your routines steady.');
+  if(gad>=3) lines.push('• Anxiety signals present. Consider a grounding exercise and limit caffeine.');
+  if(phq>=3) lines.push('• Low mood signals present. Tiny activities help: sunlight + 10-min walk.');
+  if(!lines.length) lines=['• You look good today. Keep checking in.'];
+  $('#mhResult').innerHTML = `<strong>Suggestions</strong><br>${lines.join('<br>')}`;
+  addPoints(5);
+});
+
+$('#breathBtn').addEventListener('click', ()=>{
+  $('#breathingGuide').textContent = 'Inhale 4s • Hold 7s • Exhale 8s — repeat 6 rounds.';
+  addPoints(2);
+});
+$('#journalBtn').addEventListener('click', ()=>openModal('toolkit'));
+$('#talkBtn').addEventListener('click', ()=>alert('This would open your AI chat helper.'));
+
+/* ---------- Digital Fatigue ---------- */
+$('#fatigueRun').addEventListener('click', ()=>{
+  const h=Number($('#hrs').value||0);
+  const symptoms=$$('.sym:checked').length;
+  let msg='Looks fine — keep taking breaks.';
+  if(h>=6 || symptoms>=2) msg='You might be fatigued. Reduce brightness, blink often, do neck rolls.';
+  if(h>=9 || symptoms===3) msg='Strong fatigue signal. Log off for an hour and take a walk.';
+  $('#fatigueResult').textContent=msg;
+  addPoints(3);
+});
+let tHandle=null;
+$('#start2020').addEventListener('click', ()=>{
+  clearTimeout(tHandle);
+  $('#timerMsg').textContent='Timer started. You’ll get a 20-min browser alert.';
+  tHandle=setTimeout(()=>alert('20-20-20: Look 20 ft away for 20 sec!'), 20*60*1000);
+});
+
+/* ---------- Focus & Career ---------- */
+$('#focusSuggest').addEventListener('click', ()=>{
+  const v=Number($('#focusVal').value||0);
+  const r = v>=7 ? 'Do a 50/10 deep-work block.'
+        : v>=4 ? 'Try 25/5 Pomodoro + low-stim music.'
+        : 'Do 10-minute starter task and a short walk first.';
+  $('#focusResult').textContent=r;
+  addPoints(2);
+});
+
+$$('.detox').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    if(b.dataset.day==='today'){
+      state.detoxDays += 1; saveState();
+      $('#detoxMsg').textContent=`Detox days: ${state.detoxDays}. Nice!`;
+      addPoints(4);
+    }else{
+      $('#detoxMsg').textContent=`Current detox streak: ${state.detoxDays} day(s).`;
+    }
+  });
+});
+
+$('#addTask').addEventListener('click', ()=>{
+  const text=$('#task').value.trim(); const time=$('#taskTime').value;
+  if(!text || !time){ alert('Add task & time'); return; }
+  const id=Date.now();
+  state.tasks.push({id,text,time,done:false}); saveState(); renderTasks();
+  $('#task').value=''; $('#taskTime').value='';
+  addPoints(2);
+});
+
+function renderTasks(){
+  if(!state.tasks.length){ $('#taskList').innerHTML='No tasks yet.'; return; }
+  const html = state.tasks.map(t=>`
+    <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})" />
+      <span style="${t.done?'text-decoration:line-through;color:#9ca3af':''}">${t.text} — <em>${t.time}</em></span>
+      <button class="btn btn-light" onclick="removeTask(${t.id})">Delete</button>
+    </div>`).join('');
+  $('#taskList').innerHTML=html;
+}
+window.toggleTask = (id)=>{
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  t.done=!t.done; saveState(); renderTasks(); if(t.done) addPoints(3);
+};
+window.removeTask = (id)=>{
+  state.tasks = state.tasks.filter(x=>x.id!==id); saveState(); renderTasks();
+};
+
+function playNoise(kind){
+  const el=$('#player');
+  const srcs={
+    lofi:'https://cdn.pixabay.com/download/audio/2022/03/15/audio_6b1f6b3c2d.mp3?filename=lofi-study-112191.mp3',
+    white:'https://cdn.pixabay.com/download/audio/2021/11/22/audio_c2f4b53a0a.mp3?filename=white-noise-ambient-ambient-122841.mp3'
+  };
+  el.src = srcs[kind]||srcs.lofi; el.loop=true; el.play();
+  addPoints(1);
+}
+function stopNoise(){ const el=$('#player'); el.pause(); el.currentTime=0; }
+
+/* ---------- Lifestyle ---------- */
+$('#fmRun').addEventListener('click', ()=>{
+  const mood=$('#foodMood').value, meal=$('#mealType').value;
+  let out='Keep logging patterns.';
+  if(mood==='Worse' && (meal==='High sugar'||meal==='Very late meal'))
+    out='Try steady meals, add protein/fiber, avoid late sugar hits.';
+  if(mood==='Better' && meal==='Balanced') out='Great! Keep that balance of protein + veg + carbs.';
+  $('#fmResult').textContent=out; addPoints(2);
+});
+
+$('#sleepRun').addEventListener('click', ()=>{
+  const bed=$('#bed').value, wakes=Number($('#wake').value||0);
+  let s='Aim for a consistent wind-down, dim lights, no screens 60 min before bed.';
+  if(bed && bed<'22:30') s='Nice early bedtime! Keep room cool & dark.';
+  if(wakes>=2) s='Consider less evening caffeine, earlier fluids, and a gentle sleep track.';
+  $('#sleepResult').textContent=s; addPoints(2);
+});
+
+let lastActive=Date.now();
+['click','keydown','scroll','mousemove','touchstart'].forEach(ev=>{
+  window.addEventListener(ev,()=>lastActive=Date.now());
+});
+$('#inactiveNudge').addEventListener('click', ()=>{
+  const mins=Math.floor((Date.now()-lastActive)/60000);
+  $('#inactiveMsg').textContent = mins>=60 ? 'Long inactive! Try a 2-min stretch or quick dance.'
+    : mins>=20 ? 'You’ve been still for a bit — shoulder rolls + water break?'
+    : 'You’re active enough recently 👍';
+});
+
+/* ---------- Toolkit ---------- */
+const prompts=[
+  "What’s one tiny win from today?",
+  "Name 3 things you’re grateful for.",
+  "What would ‘1% better’ look like tomorrow?"
+];
+$('#prompt').textContent = prompts[Math.floor(Math.random()*prompts.length)];
+
+$('#saveJournal').addEventListener('click', ()=>{
+  const text=$('#journal').value.trim(); if(!text){ alert('Write a few words'); return; }
+  const all = JSON.parse(localStorage.getItem('diary')||'[]');
+  all.push({date:new Date().toISOString(), text}); localStorage.setItem('diary',JSON.stringify(all));
+  $('#journal').value=''; $('#journalMsg').textContent='Saved privately on this device. (+4 ⭐)'; addPoints(4);
+});
+$('#mindDone').addEventListener('click', ()=>{ addPoints(3); alert('Nice cognitive set! ⭐ +3'); });
+
+/* ---------- Relationships ---------- */
+$('#smAssess').addEventListener('click', ()=>{
+  const h = Number($('#smHrs').value||0);
+  $('#smResult').textContent = h>=4 ? 'That’s a lot today. Try app timers & grayscale mode this evening.'
+                                   : 'Looks balanced. Keep mindful scrolling!';
+  addPoints(2);
+});
+$('#relAssess').addEventListener('click', ()=>{
+  const a=$('#rel1').value, b=$('#rel2').value;
+  let g='Sounds okay. Keep communication clear & respectful.';
+  if(a!=='Yes' || b!=='No') g='Notice red flags. Talk to a trusted friend/counselor if uneasy.';
+  $('#relResult').textContent=g; addPoints(2);
+});
+
+/* ---------- Community: Tabs ---------- */
+$('#commTabs').addEventListener('click', (e)=>{
+  if(e.target.tagName!=='BUTTON') return;
+  const tab=e.target.dataset.tab;
+  $$('#commTabs button').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  $$('.tabpanel').forEach(p=>p.classList.remove('active'));
+  $(`#tab-${tab}`).classList.add('active');
+});
+
+/* ---------- Community: Q&A ---------- */
+function renderQA(){
+  const list = $('#qaList');
+  if(!state.qa.length){ list.innerHTML='<div class="item kicker">No questions yet. Be the first to ask.</div>'; return; }
+  list.innerHTML = state.qa.slice().reverse().map(q=>`
+    <div class="item">
+      <h5>Q: ${escapeHTML(q.q)}</h5>
+      <div class="inline">
+        <button class="btn btn-light" onclick="qaUp(${q.id})">⬆ Upvote (${q.up||0})</button>
+        <button class="btn btn-light" onclick="qaAns(${q.id})">Answer</button>
+        <span class="meta">#${q.id}</span>
+      </div>
+      ${q.answers?.length?('<div class="kicker" style="margin-top:6px"><strong>Answers:</strong><br>'+q.answers.map(a=>`• ${escapeHTML(a)}`).join('<br>')+'</div>'):''}
+    </div>`).join('');
+}
+window.qaUp = (id)=>{
+  const q = state.qa.find(x=>x.id===id); if(!q) return;
+  q.up = (q.up||0)+1; saveState(); renderQA(); addPoints(1);
+};
+window.qaAns = (id)=>{
+  const txt = prompt('Write a supportive answer:'); if(!txt) return;
+  const q = state.qa.find(x=>x.id===id); if(!q) return;
+  q.answers = q.answers||[]; q.answers.push(txt.trim()); saveState(); renderQA(); addPoints(2);
+};
+$('#qaPost').addEventListener('click', ()=>{
+  const q=$('#qaQuestion').value.trim(); if(!q) return alert('Type your question first');
+  state.qa.push({id:Date.now(), q, up:0, answers:[]}); $('#qaQuestion').value=''; saveState(); renderQA(); addPoints(3);
+});
+
+/* ---------- Community: Circles ---------- */
+const allCircles = ['Coding','Music','Fitness','Books','Art','Mental Health','Careers','Movies','Photography','Volunteering'];
+function renderCircleButtons(){
+  const wrap = $('#circleButtons');
+  wrap.innerHTML = allCircles.map(name=>{
+    const joined = state.circles.includes(name);
+    return `<button class="btn ${joined?'':'btn-light'}" onclick="toggleCircle('${name}')">${joined?'Leave':'Join'} ${name}</button>`;
+  }).join('');
+  $('#myCircles').innerHTML = state.circles.length? state.circles.map(c=>`<span class="badge-sm">${c}</span>`).join(' ') : 'None yet — join one above!';
+}
+window.toggleCircle = (name)=>{
+  const idx = state.circles.indexOf(name);
+  if(idx===-1){ state.circles.push(name); addPoints(5); }
+  else{ state.circles.splice(idx,1); }
+  saveState(); renderCircleButtons();
+};
+
+/* ---------- Community: Polls ---------- */
+function renderPolls(){
+  const list=$('#pollList');
+  if(!state.polls.length){ list.innerHTML='<div class="item kicker">No polls yet. Create one above!</div>'; return; }
+  list.innerHTML = state.polls.slice().reverse().map(p=>{
+    const total = p.opts.reduce((a,b)=>a+b.c,0)||1;
+    return `<div class="item">
+      <h5>${escapeHTML(p.q)}</h5>
+      ${p.opts.map((o,i)=>`
+        <div style="margin:8px 0">
+          <div class="inline" style="justify-content:space-between">
+            <button class="btn btn-light" onclick="votePoll(${p.id},${i})"${p.voted?' disabled':''}>Vote</button>
+            <span>${escapeHTML(o.t)} — ${o.c} vote(s)</span>
+          </div>
+          <div class="progress"><span style="width:${Math.round(o.c*100/total)}%"></span></div>
+        </div>`).join('')}
+      <div class="meta">Total votes: ${total}</div>
+    </div>`;
+  }).join('');
+}
+window.votePoll = (pid, idx)=>{
+  const p = state.polls.find(x=>x.id===pid); if(!p || p.voted) return;
+  p.opts[idx].c+=1; p.voted=true; saveState(); renderPolls(); addPoints(1);
+};
+$('#pollCreate').addEventListener('click', ()=>{
+  const q=$('#pollQ').value.trim();
+  const opts=$('#pollOpts').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,5);
+  if(!q || opts.length<2) return alert('Add a question and at least two options');
+  state.polls.push({id:Date.now(), q, opts:opts.map(t=>({t,c:0})), voted:false});
+  $('#pollQ').value=''; $('#pollOpts').value='';
+  saveState(); renderPolls(); addPoints(2);
+});
+
+/* ---------- Community: Threads ---------- */
+function renderThreads(){
+  const list=$('#threadList');
+  if(!state.threads.length){ list.innerHTML='<div class="item kicker">No threads yet. Start one above.</div>'; return; }
+  list.innerHTML = state.threads.slice().reverse().map(t=>`
+    <div class="item">
+      <h5>${escapeHTML(t.title)}</h5>
+      <p class="kicker" style="white-space:pre-wrap">${escapeHTML(t.body)}</p>
+      <div class="inline">
+        <button class="btn btn-light" onclick="heartThread(${t.id})">❤️ ${t.hearts||0}</button>
+        <button class="btn btn-light" onclick="deleteThread(${t.id})">Delete</button>
+        <span class="meta">#${t.id}</span>
+      </div>
+    </div>`).join('');
+}
+window.heartThread = (id)=>{
+  const t=state.threads.find(x=>x.id===id); if(!t) return;
+  t.hearts=(t.hearts||0)+1; saveState(); renderThreads(); addPoints(1);
+};
+window.deleteThread = (id)=>{
+  if(!confirm('Delete this thread?')) return;
+  state.threads = state.threads.filter(x=>x.id!==id); saveState(); renderThreads();
+};
+$('#threadCreate').addEventListener('click', ()=>{
+  const title=$('#threadTitle').value.trim();
+  const body=$('#threadBody').value.trim();
+  if(!title || !body) return alert('Add a title and a short message');
+  state.threads.push({id:Date.now(), title, body, hearts:0});
+  $('#threadTitle').value=''; $('#threadBody').value='';
+  saveState(); renderThreads(); addPoints(3);
+});
+
+/* ---------- Community: Events (Calendar) ---------- */
+function renderCalendar(){
+  // simple 4-week rolling view from today
+  const grid=$('#calendarGrid'); grid.innerHTML='';
+  const start=new Date(); start.setHours(0,0,0,0);
+  for(let i=0;i<28;i++){
+    const d=new Date(start.getTime()+i*86400000);
+    const iso=d.toISOString().slice(0,10);
+    const has=state.events.some(ev=>ev.date===iso);
+    const cell=document.createElement('div');
+    cell.className=has?'has-event':'';
+    cell.textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    grid.appendChild(cell);
+  }
+}
+function renderEvents(){
+  const list=$('#eventList');
+  if(!state.events.length){ list.innerHTML='<div class="item kicker">No events yet. Add one above!</div>'; return; }
+  list.innerHTML = state.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(ev=>`
+    <div class="item">
+      <div class="inline" style="justify-content:space-between">
+        <h5 style="margin:0">${escapeHTML(ev.title)}</h5>
+        <span class="badge-sm">${ev.date}</span>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start">
+        <button class="btn btn-light" onclick="rmEvent(${ev.id})">Remove</button>
+      </div>
+    </div>`).join('');
+}
+window.rmEvent=(id)=>{
+  state.events=state.events.filter(e=>e.id!==id); saveState(); renderEvents(); renderCalendar();
+};
+$('#eventAdd').addEventListener('click', ()=>{
+  const title=$('#eventTitle').value.trim();
+  const date=$('#eventDate').value;
+  if(!title || !date) return alert('Add title and date');
+  state.events.push({id:Date.now(), title, date});
+  $('#eventTitle').value=''; $('#eventDate').value='';
+  saveState(); renderEvents(); renderCalendar(); addPoints(2);
+});
+
+/* ---------- Community: Resources ---------- */
+function renderResources(){
+  const list=$('#resList');
+  if(!state.resources.length){ list.innerHTML='<div class="item kicker">Nothing shared yet. Add a resource above.</div>'; return; }
+  list.innerHTML = state.resources.slice().reverse().map(r=>`
+    <div class="item">
+      <div class="inline" style="justify-content:space-between">
+        <h5 style="margin:0">${escapeHTML(r.title)}</h5>
+        <button class="btn btn-light" onclick="rmRes(${r.id})">Remove</button>
+      </div>
+      <p class="kicker" style="word-break:break-word">${escapeHTML(r.link)}</p>
+    </div>`).join('');
+}
+window.rmRes=(id)=>{
+  state.resources=state.resources.filter(r=>r.id!==id); saveState(); renderResources();
+};
+$('#resAdd').addEventListener('click', ()=>{
+  const title=$('#resTitle').value.trim();
+  const link=$('#resLink').value.trim();
+  if(!title || !link) return alert('Add title and notes/link');
+  state.resources.push({id:Date.now(), title, link});
+  $('#resTitle').value=''; $('#resLink').value='';
+  saveState(); renderResources(); addPoints(2);
+});
+
+/* ---------- Rewards ---------- */
+function refreshRewards(){
+  const today=new Date().toISOString().slice(0,10);
+  $('#rewardsList').innerHTML = `
+    <ul>
+      <li>Daily mood check-in (today: ${state.lastCheck===today?'✔️ done':'❌ not yet'})</li>
+      <li>Study task(s): ${state.tasks.filter(t=>t.done).length}/${state.tasks.length} completed</li>
+      <li>Detox streak days: ${state.detoxDays}</li>
+      <li>Circles joined: ${state.circles.length}</li>
+      <li>Community threads: ${state.threads.length}, polls: ${state.polls.length}, resources: ${state.resources.length}</li>
+    </ul>`;
+}
+function redeem(cost,label){
+  if(state.points<cost){ $('#redeemMsg').textContent='Not enough points yet — keep going!'; return; }
+  state.points-=cost; saveState();
+  $('#points').textContent = `⭐ Points: ${state.points}`;
+  $('#redeemMsg').textContent=`Redeemed: ${label}. Enjoy!`;
+}
+$('#modal-rewards').addEventListener('click', e=>{
+  if(e.target.classList.contains('sheet')) refreshRewards();
+});
+
+/* ---------- Utils ---------- */
+function escapeHTML(str=''){
+  return str.replace(/[&<>"']/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+}
+
+/* ---------- Boot ---------- */
+function bootCommunity(){
+  renderQA();
+  renderCircleButtons();
+  renderPolls();
+  renderThreads();
+  renderEvents();
+  renderResources();
+  renderCalendar();
+}
+initWelcome(); renderTasks(); bootCommunity();
+</script>
+</body>
+</html>
